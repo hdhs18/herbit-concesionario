@@ -1,0 +1,84 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0D1635">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Herbit">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/herbit-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+  <link rel="stylesheet" th:href="@{/css/herbit.css}">
+    <title>Mis Citas</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Segoe UI',sans-serif; background:#F1F5F9; }
+        .page { padding:28px 32px; }
+        .toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+        h2 { color:#0D1635; font-size:22px; }
+        .btn { display:inline-block; padding:9px 18px; border-radius:8px; font-size:13px;
+               text-decoration:none; font-weight:600; }
+        .btn-rojo { background:#1A6FD9; color:white; }
+        .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+        .card { background:white; border-radius:12px; padding:20px;
+                box-shadow:0 2px 8px rgba(0,0,0,0.07); border-left:5px solid #ddd; }
+        .card.amarillo { border-color:#f4a261; }
+        .card.verde    { border-color:#27B357; }
+        .card.rojo     { border-color:#1A6FD9; }
+        .card.azul     { border-color:#0D1635; }
+        .card-tipo { font-size:18px; font-weight:700; color:#0D1635; margin-bottom:6px; }
+        .card-fecha { font-size:24px; font-weight:800; color:#1A6FD9; }
+        .card-hora  { font-size:15px; color:#666; margin-bottom:10px; }
+        .card-vehiculo { font-size:13px; color:#888; margin-bottom:10px; }
+        .badge { display:inline-block; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:600; }
+        .badge-amarillo{ background:#fff3cd; color:#856404; }
+        .badge-verde   { background:#d4edda; color:#155724; }
+        .badge-rojo    { background:#fde8ea; color:#1557B0; }
+        .badge-azul    { background:#dce8f8; color:#0D1635; }
+        .obs { margin-top:10px; background:#F8FAFC; border-radius:6px; padding:8px 12px;
+               font-size:12px; color:#555; }
+        .empty { background:white; border-radius:12px; padding:48px; text-align:center; color:#aaa; }
+        .empty-icon { font-size:48px; margin-bottom:12px; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+<div th:replace="~{fragments/nav :: flash}"></div>
+
+<div class="page">
+    <div class="toolbar">
+        <h2>📅 Mis Citas</h2>
+        <a th:href="@{/citas/nueva}" class="btn btn-rojo">+ Solicitar cita</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(citas)}" class="empty">
+        <div class="empty-icon">📅</div>
+        <p>Aún no tienes citas agendadas.</p>
+        <br>
+        <a th:href="@{/citas/nueva}" class="btn btn-rojo">Solicitar mi primera cita</a>
+    </div>
+
+    <div class="grid" th:if="${!#lists.isEmpty(citas)}">
+        <div th:each="c : ${citas}" th:class="'card ' + ${c.estadoColor}">
+            <div class="card-tipo" th:text="'🔧 ' + ${c.tipoTexto}"></div>
+            <div class="card-fecha" th:text="${c.fecha}"></div>
+            <div class="card-hora" th:text="'🕐 ' + ${c.hora}"></div>
+            <div class="card-vehiculo"
+                 th:text="${c.vehiculo != null ? '🚗 ' + c.vehiculo.nombreCompleto : ''}"></div>
+            <span th:text="${c.estado}" th:class="'badge badge-' + ${c.estadoColor}"></span>
+            <div th:if="${c.observacionAdmin}" class="obs">
+                <strong>Concesionario:</strong> <span th:text="${c.observacionAdmin}"></span>
+            </div>
+            <div th:if="${c.descripcion}" class="obs" style="margin-top:6px">
+                <strong>Tu nota:</strong> <span th:text="${c.descripcion}"></span>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

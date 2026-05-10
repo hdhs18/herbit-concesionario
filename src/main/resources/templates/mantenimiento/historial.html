@@ -1,0 +1,99 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0D1635">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Herbit">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/herbit-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+  <link rel="stylesheet" th:href="@{/css/herbit.css}">
+    <title>Historial de Mantenimiento</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Segoe UI',sans-serif; background:#F1F5F9; }
+        .page { padding:28px 32px; }
+        .back { color:#0D1635; text-decoration:none; font-size:13px; display:inline-block; margin-bottom:16px; }
+        .header-card { background:#0D1635; color:white; border-radius:12px;
+                       padding:20px 26px; margin-bottom:22px;
+                       display:flex; justify-content:space-between; align-items:center; }
+        .header-card h2 { font-size:20px; }
+        .header-card .placa { background:#1A6FD9; padding:4px 14px; border-radius:6px;
+                              font-weight:700; letter-spacing:1px; font-size:14px; }
+        .proximo-card { border-radius:12px; padding:18px 22px; margin-bottom:22px; }
+        .proximo-verde   { background:#d4edda; border-left:5px solid #27B357; }
+        .proximo-amarillo{ background:#fff3cd; border-left:5px solid #f4a261; }
+        .proximo-rojo    { background:#fde8ea; border-left:5px solid #1A6FD9; }
+        .proximo-card h3 { font-size:14px; margin-bottom:6px; }
+        .proximo-card p  { font-size:13px; color:#444; }
+        .toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+        .btn { display:inline-block; padding:8px 16px; border-radius:8px; font-size:13px;
+               text-decoration:none; font-weight:600; }
+        .btn-verde { background:#27B357; color:white; }
+        .card-table { background:white; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.07); overflow:hidden; }
+        table { width:100%; border-collapse:collapse; font-size:13px; }
+        th { background:#F8FAFC; padding:10px 14px; text-align:left; color:#555; font-weight:600; }
+        td { padding:10px 14px; border-bottom:1px solid #f0f0f0; }
+        tr:last-child td { border:none; }
+        .empty { text-align:center; color:#aaa; padding:32px; }
+        .km-chip { background:#0D1635; color:white; padding:2px 10px; border-radius:20px; font-size:12px; font-weight:600; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+<div th:replace="~{fragments/nav :: flash}"></div>
+
+<div class="page">
+    <a th:href="@{/mantenimiento}" class="back">← Volver a mis vehículos</a>
+
+    <div class="header-card">
+        <h2 th:text="'🔧 ' + ${vehiculo.marca} + ' ' + ${vehiculo.modelo} + ' ' + ${vehiculo.anio}"></h2>
+        <span class="placa" th:text="${vehiculo.placa}"></span>
+    </div>
+
+    <!-- Próximo servicio -->
+    <div th:if="${ultimo != null}"
+         th:class="'proximo-card proximo-' + (${ultimo.fechaProximoServicio != null and #temporals.createToday().isAfter(ultimo.fechaProximoServicio)} ? 'rojo' : 'verde')">
+        <h3>📍 Próximo servicio</h3>
+        <p th:text="'Km programado: ' + ${#numbers.formatInteger(ultimo.kmProximoServicio, 1, 'COMMA')} + ' km'"></p>
+        <p th:if="${ultimo.fechaProximoServicio}" th:text="'Fecha estimada: ' + ${ultimo.fechaProximoServicio}"></p>
+        <p th:unless="${ultimo.fechaProximoServicio}" style="color:#888">Sin fecha estimada registrada.</p>
+    </div>
+
+    <div class="toolbar">
+        <h3 style="color:#0D1635;font-size:16px">Historial de servicios</h3>
+        <a th:href="@{/mantenimiento/nuevo/{id}(id=${vehiculo.id})}" class="btn btn-verde">+ Registrar servicio</a>
+    </div>
+
+    <div class="card-table">
+        <div th:if="${#lists.isEmpty(historial)}" class="empty">
+            No hay servicios registrados para este vehículo.
+        </div>
+        <table th:if="${!#lists.isEmpty(historial)}">
+            <thead>
+                <tr>
+                    <th>Fecha</th><th>Km servicio</th><th>Próximo km</th>
+                    <th>Descripción</th><th>Taller</th><th>Costo</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="m : ${historial}">
+                    <td th:text="${m.fechaUltimoServicio}"></td>
+                    <td><span class="km-chip" th:text="${#numbers.formatInteger(m.kmUltimoServicio,1,'COMMA')} + ' km'"></span></td>
+                    <td th:text="${#numbers.formatInteger(m.kmProximoServicio,1,'COMMA')} + ' km'"></td>
+                    <td th:text="${m.descripcionServicio ?: '—'}"></td>
+                    <td th:text="${m.taller ?: '—'}"></td>
+                    <td th:text="${m.costo != null ? '$ ' + #numbers.formatDecimal(m.costo,1,'COMMA',0,'POINT') : '—'}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
+

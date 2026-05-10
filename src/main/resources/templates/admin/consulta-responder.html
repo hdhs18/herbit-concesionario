@@ -1,0 +1,81 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0D1635">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Herbit">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/herbit-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+  <link rel="stylesheet" th:href="@{/css/herbit.css}">
+    <title>Responder consulta — Admin</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Segoe UI',sans-serif; background:#F1F5F9; }
+        .page { padding:28px 32px; max-width:760px; }
+        .back { color:#0D1635; text-decoration:none; font-size:13px; display:inline-block; margin-bottom:16px; }
+        .panel { background:white; border-radius:12px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.07); margin-bottom:20px; }
+        h2 { color:#0D1635; font-size:20px; margin-bottom:4px; }
+        .meta { color:#888; font-size:13px; margin-bottom:20px; }
+        .bloque { background:#F8FAFC; border-left:4px solid #0D1635; padding:14px 18px; border-radius:0 8px 8px 0; margin-bottom:16px; }
+        .bloque-label { font-size:11px; color:#888; margin-bottom:6px; text-transform:uppercase; letter-spacing:.5px; }
+        .bloque p { color:#333; font-size:14px; line-height:1.6; }
+        textarea { width:100%; min-height:140px; padding:12px; border:1px solid #ddd;
+                   border-radius:8px; font-size:14px; font-family:inherit; resize:vertical; }
+        .btn { padding:10px 24px; border-radius:8px; font-size:14px; border:none;
+               cursor:pointer; font-weight:600; }
+        .btn-verde { background:#27B357; color:white; }
+        .badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+        .badge-rojo    { background:#fde8ea; color:#1557B0; }
+        .badge-amarillo{ background:#fff3cd; color:#856404; }
+        .badge-verde   { background:#d4edda; color:#155724; }
+        .badge-respuesta { background:#e8f4e8; border-left:4px solid #27B357; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+<div th:replace="~{fragments/nav :: flash}"></div>
+
+<div class="page">
+    <a th:href="@{/admin/consultas}" class="back">← Volver a consultas</a>
+
+    <div class="panel">
+        <h2 th:text="${consulta.asunto}">Asunto</h2>
+        <div class="meta">
+            <span th:text="${consulta.usuario.nombre}"></span> —
+            <span th:text="${consulta.usuario.email}"></span> —
+            <span th:text="${#temporals.format(consulta.fechaCreacion,'dd/MM/yyyy HH:mm')}"></span>
+            &nbsp;
+            <span th:text="${consulta.estado}" th:class="'badge badge-' + ${consulta.estadoColor}"></span>
+        </div>
+
+        <div class="bloque">
+            <div class="bloque-label">Categoría: <span th:text="${consulta.categoriaTexto}"></span></div>
+            <p th:text="${consulta.mensaje}"></p>
+        </div>
+
+        <!-- Si ya fue respondida -->
+        <div th:if="${consulta.respuesta != null}" class="bloque badge-respuesta" style="border-color:#27B357">
+            <div class="bloque-label">Respuesta enviada el <span th:text="${#temporals.format(consulta.fechaRespuesta,'dd/MM/yyyy HH:mm')}"></span></div>
+            <p th:text="${consulta.respuesta}"></p>
+        </div>
+
+        <!-- Formulario de respuesta si aún no fue respondida -->
+        <form th:if="${consulta.respuesta == null}"
+              th:action="@{/admin/consultas/{id}/responder(id=${consulta.id})}" method="post">
+            <label style="font-weight:600;font-size:14px;display:block;margin-bottom:8px">Tu respuesta:</label>
+            <textarea name="respuesta" required placeholder="Escribe la respuesta al cliente..."></textarea>
+            <div style="margin-top:14px">
+                <button type="submit" class="btn btn-verde">✉️ Enviar respuesta por email</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
+

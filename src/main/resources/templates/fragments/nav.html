@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <link rel="stylesheet" th:href="@{/css/herbit.css}">
+</head>
+<body>
+
+<!-- ═══ META TAGS PWA (incluir en <head> de cada template) ═══ -->
+<th:block th:fragment="pwa-head">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0D1635">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Herbit">
+  <link rel="manifest" th:href="@{/manifest.json}">
+  <link rel="apple-touch-icon" th:href="@{/images/herbit-icon.svg}">
+  <link rel="icon" type="image/svg+xml" th:href="@{/images/herbit-icon.svg}">
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () =>
+        navigator.serviceWorker.register('/sw.js')
+          .catch(e => console.warn('SW:', e))
+      );
+    }
+  </script>
+</th:block>
+
+<!-- ═══════════════ BARRA DE NAVEGACIÓN HERBIT ═══════════════ -->
+<nav th:fragment="navbar">
+  <!-- Estilos del navbar + menú hamburguesa responsive -->
+  <style>
+    .h-navbar {
+      background: #0D1635;
+      padding: 0 20px;
+      height: 58px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      box-shadow: 0 2px 12px rgba(13,22,53,0.35);
+    }
+    .h-logo {
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+    .h-logo-name {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .h-logo-name .azul  { color: #1A6FD9; }
+    .h-logo-name .verde { color: #27B357; }
+
+    /* Botón hamburguesa (solo móvil) */
+    .h-burger {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .h-burger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: white;
+      border-radius: 2px;
+      transition: all 0.25s;
+    }
+
+    /* Menú de links */
+    .h-menu {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .h-nav-links {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .navbtn {
+      color: rgba(255,255,255,0.78);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .navbtn:hover { background: rgba(26,111,217,0.22); color: white; }
+    .navbtn-alert { color: #FCD34D !important; }
+    .navbtn-alert:hover { background: rgba(220,38,38,0.18) !important; }
+    .h-btn-salir {
+      background: linear-gradient(135deg, #1A6FD9, #27B357);
+      color: white !important;
+      text-decoration: none;
+      padding: 7px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-left: 6px;
+      white-space: nowrap;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .h-burger { display: flex; }
+
+      .h-menu {
+        position: fixed;
+        top: 58px;
+        left: 0;
+        right: 0;
+        background: #0D1635;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 16px 20px;
+        gap: 4px;
+        transform: translateY(-120%);
+        opacity: 0;
+        transition: transform 0.28s ease, opacity 0.28s ease;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+        z-index: 199;
+        max-height: calc(100vh - 58px);
+        overflow-y: auto;
+      }
+      .h-menu.open {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      .h-nav-links {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+        width: 100%;
+      }
+      .navbtn {
+        padding: 12px 14px;
+        font-size: 15px;
+        border-radius: 10px;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+      }
+      .navbtn:last-child { border-bottom: none; }
+      .h-btn-salir {
+        margin-left: 0;
+        margin-top: 10px;
+        padding: 12px;
+        text-align: center;
+        font-size: 15px;
+        border-radius: 10px;
+      }
+    }
+  </style>
+
+  <div class="h-navbar">
+    <!-- Logo -->
+    <a th:href="@{/dashboard}" class="h-logo">
+      <svg width="30" height="26" viewBox="0 0 32 28" fill="none">
+        <rect x="0"  y="8"  width="6" height="20" rx="2" fill="#1A6FD9"/>
+        <rect x="8"  y="0"  width="6" height="28" rx="2" fill="#1A6FD9"/>
+        <rect x="18" y="4"  width="6" height="24" rx="2" fill="#27B357"/>
+        <rect x="26" y="10" width="6" height="18" rx="2" fill="#27B357"/>
+      </svg>
+      <span class="h-logo-name">
+        <span class="azul">Her</span><span class="verde">bit</span>
+      </span>
+    </a>
+
+    <!-- Botón hamburguesa (móvil) -->
+    <button class="h-burger" id="hBurger" aria-label="Menú" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </button>
+
+    <!-- Menú de navegación -->
+    <div class="h-menu" id="hMenu">
+
+      <!-- Menú CLIENTE -->
+      <div sec:authorize="hasRole('CLIENTE')" class="h-nav-links">
+        <a th:href="@{/vehiculos}"     class="navbtn">🚗 Vehículos</a>
+        <a th:href="@{/citas}"         class="navbtn">📅 Citas</a>
+        <a th:href="@{/consultas}"     class="navbtn">💬 Consultas</a>
+        <a th:href="@{/mantenimiento}" class="navbtn">🔧 Mantenimiento</a>
+        <a th:href="@{/novedades}"     class="navbtn">🎉 Novedades</a>
+      </div>
+
+      <!-- Menú ADMIN -->
+      <div sec:authorize="hasRole('ADMIN')" class="h-nav-links">
+        <a th:href="@{/admin}"             class="navbtn">🏠 Inicio</a>
+        <a th:href="@{/admin/clientes}"    class="navbtn">👥 Clientes</a>
+        <a th:href="@{/admin/citas}"       class="navbtn">📅 Citas</a>
+        <a th:href="@{/admin/consultas}"   class="navbtn">💬 Consultas</a>
+        <a th:href="@{/admin/promociones}" class="navbtn">🎉 Promos</a>
+        <a th:href="@{/admin/campanas}"    class="navbtn">🔔 Campañas</a>
+        <a th:href="@{/admin/alertas}"     class="navbtn navbtn-alert">⚠️ Alertas</a>
+      </div>
+
+      <!-- Cerrar sesión -->
+      <a th:href="@{/logout}" class="h-btn-salir">Salir →</a>
+    </div>
+  </div>
+
+  <script>
+    function toggleMenu() {
+      const menu   = document.getElementById('hMenu');
+      const burger = document.getElementById('hBurger');
+      menu.classList.toggle('open');
+      burger.classList.toggle('open');
+    }
+    // Cerrar menú al hacer click en un link
+    document.querySelectorAll('.navbtn, .h-btn-salir').forEach(el =>
+      el.addEventListener('click', () => {
+        document.getElementById('hMenu').classList.remove('open');
+        document.getElementById('hBurger').classList.remove('open');
+      })
+    );
+    // Cerrar menú al hacer click fuera
+    document.addEventListener('click', function(e) {
+      const menu   = document.getElementById('hMenu');
+      const burger = document.getElementById('hBurger');
+      if (!menu.contains(e.target) && !burger.contains(e.target)) {
+        menu.classList.remove('open');
+        burger.classList.remove('open');
+      }
+    });
+  </script>
+</nav>
+
+<!-- ═══════════════ BANNER INSTALAR PWA ═══════════════ -->
+<div id="pwa-install-bar" style="display:none">
+  <div class="pwa-text">
+    <strong>📲 Instalar Herbit</strong><br>
+    Agrégala a tu pantalla de inicio para acceso rápido
+  </div>
+  <button class="pwa-btn-install" id="pwa-btn-install">Instalar</button>
+  <button class="pwa-btn-close" id="pwa-btn-close">✕</button>
+</div>
+<script>
+  let _deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    _deferredPrompt = e;
+    const bar = document.getElementById('pwa-install-bar');
+    if (bar && !localStorage.getItem('herbit-pwa-dismissed')) {
+      bar.style.display = 'flex';
+    }
+  });
+  document.getElementById('pwa-btn-install')?.addEventListener('click', () => {
+    if (_deferredPrompt) {
+      _deferredPrompt.prompt();
+      _deferredPrompt.userChoice.then(() => {
+        _deferredPrompt = null;
+        document.getElementById('pwa-install-bar').style.display = 'none';
+      });
+    }
+  });
+  document.getElementById('pwa-btn-close')?.addEventListener('click', () => {
+    document.getElementById('pwa-install-bar').style.display = 'none';
+    localStorage.setItem('herbit-pwa-dismissed', '1');
+  });
+</script>
+
+<!-- ═══════════════ FLASH MENSAJE ═══════════════ -->
+<div th:fragment="flash" th:if="${mensaje}" style="
+    background: linear-gradient(90deg, #27B357, #1E9448);
+    color: white;
+    padding: 13px 26px;
+    margin: 14px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 8px rgba(39,179,87,0.25);">
+  <span style="font-size:18px;">✅</span>
+  <span th:text="${mensaje}"></span>
+</div>
+
+</body>
+</html>

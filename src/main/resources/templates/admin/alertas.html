@@ -1,0 +1,131 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0D1635">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Herbit">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/herbit-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+  <link rel="stylesheet" th:href="@{/css/herbit.css}">
+    <title>Panel de Alertas — Admin</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Segoe UI',sans-serif; background:#F1F5F9; }
+        .page { padding:28px 32px; }
+        h2 { color:#0D1635; margin-bottom:6px; font-size:22px; }
+        .subtitulo { color:#888; font-size:13px; margin-bottom:24px; }
+        .seccion { margin-bottom:28px; }
+        .seccion-titulo { font-size:15px; font-weight:700; margin-bottom:12px;
+                          display:flex; align-items:center; gap:8px; }
+        .seccion-titulo .cuenta { background:#1A6FD9; color:white; border-radius:20px;
+                                   padding:1px 10px; font-size:12px; }
+        .card-table { background:white; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.07); overflow:hidden; }
+        table { width:100%; border-collapse:collapse; font-size:13px; }
+        th { padding:10px 14px; text-align:left; font-weight:600; color:#555; background:#F8FAFC; }
+        td { padding:10px 14px; border-bottom:1px solid #f0f0f0; }
+        tr:last-child td { border:none; }
+        .badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+        .badge-rojo    { background:#fde8ea; color:#1557B0; }
+        .badge-amarillo{ background:#fff3cd; color:#856404; }
+        .badge-verde   { background:#d4edda; color:#155724; }
+        .vacio { color:#bbb; text-align:center; padding:20px; font-size:13px; }
+        .dias-vence { font-weight:700; }
+        .dias-rojo    { color:#1557B0; }
+        .dias-amarillo{ color:#856404; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+
+<div class="page">
+    <h2>⚠️ Panel de Alertas de Documentos</h2>
+    <p class="subtitulo">Monitoreo de vencimientos SOAT, Técnico-mecánica, Extintor, Equipo de carretera y Seguro voluntario de todos los clientes.</p>
+
+    <!-- VENCIDOS -->
+    <div class="seccion">
+        <div class="seccion-titulo">
+            <span>🔴 Documentos VENCIDOS</span>
+            <span class="cuenta" th:text="${#lists.size(vencidos)}">0</span>
+        </div>
+        <div class="card-table">
+            <div th:if="${#lists.isEmpty(vencidos)}" class="vacio">✅ No hay documentos vencidos.</div>
+            <table th:if="${!#lists.isEmpty(vencidos)}">
+                <thead><tr><th>Cliente</th><th>Teléfono</th><th>Vehículo</th><th>Documento</th><th>Venció</th><th>Días vencido</th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${vencidos}">
+                    <td>
+                        <strong th:text="${d.vehiculo.usuario.nombre}"></strong><br>
+                        <span style="color:#888;font-size:11px" th:text="${d.vehiculo.usuario.email}"></span>
+                    </td>
+                    <td th:text="${d.vehiculo.usuario.telefono ?: '—'}"></td>
+                    <td th:text="${d.vehiculo.nombreCompleto}"></td>
+                    <td><span class="badge badge-rojo" th:text="${d.tipoTexto}"></span></td>
+                    <td th:text="${d.fechaVencimiento}"></td>
+                    <td class="dias-vence dias-rojo" th:text="${-d.diasParaVencer + ' días'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- PRÓXIMOS 15 DÍAS -->
+    <div class="seccion">
+        <div class="seccion-titulo">
+            <span>🟡 Vencen en los próximos 15 días</span>
+            <span class="cuenta" style="background:#f4a261" th:text="${#lists.size(proximos15)}">0</span>
+        </div>
+        <div class="card-table">
+            <div th:if="${#lists.isEmpty(proximos15)}" class="vacio">✅ Ninguno vence en los próximos 15 días.</div>
+            <table th:if="${!#lists.isEmpty(proximos15)}">
+                <thead><tr><th>Cliente</th><th>Teléfono</th><th>Vehículo</th><th>Documento</th><th>Vence</th><th>Días restantes</th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${proximos15}">
+                    <td>
+                        <strong th:text="${d.vehiculo.usuario.nombre}"></strong><br>
+                        <span style="color:#888;font-size:11px" th:text="${d.vehiculo.usuario.email}"></span>
+                    </td>
+                    <td th:text="${d.vehiculo.usuario.telefono ?: '—'}"></td>
+                    <td th:text="${d.vehiculo.nombreCompleto}"></td>
+                    <td><span class="badge badge-amarillo" th:text="${d.tipoTexto}"></span></td>
+                    <td th:text="${d.fechaVencimiento}"></td>
+                    <td class="dias-vence dias-amarillo" th:text="${d.diasParaVencer + ' días'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- PRÓXIMOS 16–30 DÍAS -->
+    <div class="seccion">
+        <div class="seccion-titulo">
+            <span>🟢 Vencen entre 16 y 30 días</span>
+        </div>
+        <div class="card-table">
+            <table>
+                <thead><tr><th>Cliente</th><th>Vehículo</th><th>Documento</th><th>Vence</th><th>Días restantes</th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${proximos30}"
+                    th:if="${d.diasParaVencer > 15}">
+                    <td>
+                        <strong th:text="${d.vehiculo.usuario.nombre}"></strong><br>
+                        <span style="color:#888;font-size:11px" th:text="${d.vehiculo.usuario.email}"></span>
+                    </td>
+                    <td th:text="${d.vehiculo.nombreCompleto}"></td>
+                    <td><span class="badge badge-verde" th:text="${d.tipoTexto}"></span></td>
+                    <td th:text="${d.fechaVencimiento}"></td>
+                    <td class="dias-vence" style="color:#27B357" th:text="${d.diasParaVencer + ' días'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

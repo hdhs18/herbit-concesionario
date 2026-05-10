@@ -1,0 +1,163 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0D1635">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Herbit">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/herbit-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+  <link rel="stylesheet" th:href="@{/css/herbit.css}">
+    <title>Panel Admin — Herbit</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Segoe UI',sans-serif; background:#F1F5F9; }
+        .page { padding:28px 32px; }
+        h2 { color:#0D1635; margin-bottom:20px; font-size:22px; }
+        /* Tarjetas de estadísticas */
+        .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+        .stat { background:white; border-radius:12px; padding:20px 24px;
+                box-shadow:0 2px 8px rgba(0,0,0,0.07); border-left:5px solid #ccc; }
+        .stat.azul  { border-color:#0D1635; }
+        .stat.rojo  { border-color:#1A6FD9; }
+        .stat.verde { border-color:#27B357; }
+        .stat.naranja { border-color:#f4a261; }
+        .stat-num  { font-size:36px; font-weight:700; color:#0D1635; }
+        .stat-lbl  { color:#888; font-size:13px; margin-top:4px; }
+        /* Grilla de paneles */
+        .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+        .panel { background:white; border-radius:12px; padding:20px 24px;
+                 box-shadow:0 2px 8px rgba(0,0,0,0.07); }
+        .panel h3 { color:#0D1635; margin-bottom:16px; font-size:16px; border-bottom:1px solid #eee; padding-bottom:10px; }
+        /* Tabla */
+        table { width:100%; border-collapse:collapse; font-size:13px; }
+        th { background:#F8FAFC; padding:8px 12px; text-align:left; color:#555; }
+        td { padding:8px 12px; border-bottom:1px solid #f0f0f0; }
+        tr:last-child td { border:none; }
+        /* Badges */
+        .badge { display:inline-block; padding:2px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+        .badge-rojo    { background:#fde8ea; color:#1557B0; }
+        .badge-amarillo{ background:#fff3cd; color:#856404; }
+        .badge-verde   { background:#d4edda; color:#155724; }
+        .badge-azul    { background:#dce8f8; color:#0D1635; }
+        .btn { display:inline-block; padding:6px 14px; border-radius:6px; font-size:12px;
+               text-decoration:none; border:none; cursor:pointer; font-weight:600; }
+        .btn-rojo  { background:#1A6FD9; color:white; }
+        .btn-azul  { background:#0D1635; color:white; }
+        .btn-verde { background:#27B357; color:white; }
+        .empty { color:#aaa; font-size:13px; text-align:center; padding:20px; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+<div th:replace="~{fragments/nav :: flash}"></div>
+
+<div class="page">
+    <h2>Panel de Administración</h2>
+
+    <!-- Estadísticas -->
+    <div class="stats">
+        <div class="stat azul">
+            <div class="stat-num" th:text="${totalClientes}">0</div>
+            <div class="stat-lbl">👥 Clientes activos</div>
+        </div>
+        <div class="stat verde">
+            <div class="stat-num" th:text="${totalVehiculos}">0</div>
+            <div class="stat-lbl">🚗 Vehículos registrados</div>
+        </div>
+        <div class="stat naranja">
+            <div class="stat-num" th:text="${citasPendientes}">0</div>
+            <div class="stat-lbl">📅 Citas pendientes</div>
+        </div>
+        <div class="stat rojo">
+            <div class="stat-num" th:text="${consultasAbiertas}">0</div>
+            <div class="stat-lbl">💬 Consultas abiertas</div>
+        </div>
+    </div>
+
+    <div class="grid2">
+
+        <!-- Citas del día -->
+        <div class="panel">
+            <h3>📅 Citas de hoy</h3>
+            <div th:if="${#lists.isEmpty(citasHoy)}" class="empty">No hay citas para hoy.</div>
+            <table th:if="${!#lists.isEmpty(citasHoy)}">
+                <thead><tr><th>Cliente</th><th>Hora</th><th>Tipo</th><th>Estado</th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${citasHoy}">
+                    <td th:text="${c.usuario.nombre}"></td>
+                    <td th:text="${c.hora}"></td>
+                    <td th:text="${c.tipoTexto}"></td>
+                    <td>
+                        <span th:text="${c.estado}"
+                              th:class="'badge badge-' + ${c.estadoColor}"></span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div style="margin-top:12px">
+                <a th:href="@{/admin/citas}" class="btn btn-azul">Ver todas las citas</a>
+            </div>
+        </div>
+
+        <!-- Consultas abiertas -->
+        <div class="panel">
+            <h3>💬 Consultas pendientes de respuesta</h3>
+            <div th:if="${#lists.isEmpty(consultasRecientes)}" class="empty">No hay consultas pendientes.</div>
+            <table th:if="${!#lists.isEmpty(consultasRecientes)}">
+                <thead><tr><th>Cliente</th><th>Asunto</th><th>Categoría</th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${consultasRecientes}">
+                    <td th:text="${c.usuario.nombre}"></td>
+                    <td th:text="${c.asunto}"></td>
+                    <td th:text="${c.categoriaTexto}"></td>
+                </tr>
+                </tbody>
+            </table>
+            <div style="margin-top:12px">
+                <a th:href="@{/admin/consultas}" class="btn btn-azul">Ver todas las consultas</a>
+            </div>
+        </div>
+
+        <!-- Documentos próximos a vencer -->
+        <div class="panel" style="grid-column:1/-1">
+            <h3>⚠️ Documentos por vencer (próximos 30 días)</h3>
+            <div th:if="${#lists.isEmpty(alertasDocumentos) and #lists.isEmpty(vencidos)}" class="empty">
+                ✅ No hay documentos vencidos ni próximos a vencer.
+            </div>
+            <table th:if="${!#lists.isEmpty(vencidos) or !#lists.isEmpty(alertasDocumentos)}">
+                <thead><tr><th>Cliente</th><th>Vehículo</th><th>Documento</th><th>Vencimiento</th><th>Estado</th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${vencidos}">
+                    <td th:text="${d.vehiculo.usuario.nombre}"></td>
+                    <td th:text="${d.vehiculo.nombreCompleto}"></td>
+                    <td th:text="${d.tipoTexto}"></td>
+                    <td th:text="${d.fechaVencimiento}"></td>
+                    <td><span class="badge badge-rojo">VENCIDO</span></td>
+                </tr>
+                <tr th:each="d : ${alertasDocumentos}">
+                    <td th:text="${d.vehiculo.usuario.nombre}"></td>
+                    <td th:text="${d.vehiculo.nombreCompleto}"></td>
+                    <td th:text="${d.tipoTexto}"></td>
+                    <td th:text="${d.fechaVencimiento}"></td>
+                    <td><span th:text="${d.estadoTexto}"
+                              th:class="'badge badge-' + ${d.estadoColor.toLowerCase()}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+            <div style="margin-top:12px">
+                <a th:href="@{/admin/alertas}" class="btn btn-rojo">Ver panel de alertas completo</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>
+

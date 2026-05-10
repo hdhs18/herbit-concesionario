@@ -1,0 +1,86 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0D1635">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Herbit">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/herbit-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+  <link rel="stylesheet" th:href="@{/css/herbit.css}">
+    <title>Campañas de Seguridad — Admin</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Segoe UI',sans-serif; background:#F1F5F9; }
+        .page { padding:28px 32px; }
+        .toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+        h2 { color:#0D1635; font-size:22px; }
+        .btn { display:inline-block; padding:9px 18px; border-radius:8px; font-size:13px;
+               text-decoration:none; border:none; cursor:pointer; font-weight:600; }
+        .btn-rojo { background:#1A6FD9; color:white; }
+        .btn-sm   { padding:5px 12px; font-size:12px; border-radius:6px; }
+        .btn-gris { background:#ddd; color:#333; }
+        .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:20px; }
+        .card { background:white; border-radius:12px; padding:20px 22px;
+                box-shadow:0 2px 8px rgba(0,0,0,0.07); }
+        .card-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:10px; }
+        .tipo-badge { padding:3px 12px; border-radius:20px; font-size:11px; font-weight:700; flex-shrink:0; }
+        .tipo-rojo    { background:#fde8ea; color:#1557B0; border-left:3px solid #1557B0; }
+        .tipo-amarillo{ background:#fff3cd; color:#856404; border-left:3px solid #f4a261; }
+        .tipo-azul    { background:#dce8f8; color:#0D1635; border-left:3px solid #0D1635; }
+        .tipo-verde   { background:#d4edda; color:#155724; border-left:3px solid #27B357; }
+        .card-titulo  { font-size:15px; font-weight:700; color:#0D1635; margin-bottom:8px; }
+        .desc  { color:#555; font-size:13px; line-height:1.5; margin-bottom:12px; }
+        .meta  { color:#888; font-size:12px; display:flex; gap:14px; flex-wrap:wrap; margin-bottom:14px; }
+        .acciones { border-top:1px solid #f0f0f0; padding-top:12px; }
+        .empty { background:white; border-radius:12px; padding:40px; text-align:center; color:#aaa; }
+        .inactiva { opacity:.55; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+<div th:replace="~{fragments/nav :: flash}"></div>
+
+<div class="page">
+    <div class="toolbar">
+        <h2>🔔 Campañas de seguridad</h2>
+        <a th:href="@{/admin/campanas/nueva}" class="btn btn-rojo">+ Nueva campaña</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(campanas)}" class="empty">
+        No hay campañas publicadas aún.
+    </div>
+
+    <div class="grid" th:if="${!#lists.isEmpty(campanas)}">
+        <div th:each="c : ${campanas}" th:class="${c.activa ? 'card' : 'card inactiva'}">
+            <div class="card-top">
+                <span th:text="${c.tipoTexto}"
+                      th:class="'tipo-badge tipo-' + ${c.tipoColor}"></span>
+                <span th:unless="${c.activa}" style="font-size:11px;color:#aaa">INACTIVA</span>
+            </div>
+            <div class="card-titulo" th:text="${c.titulo}"></div>
+            <div class="desc" th:text="${#strings.abbreviate(c.descripcion, 160)}"></div>
+            <div class="meta">
+                <span th:if="${c.marcaAfectada}" th:text="'🚗 ' + ${c.marcaAfectada}"></span>
+                <span th:if="${c.modelosAfectados}" th:text="'Modelos: ' + ${c.modelosAfectados}"></span>
+                <span th:text="'📅 ' + ${c.fechaPublicacion}"></span>
+                <span th:if="${c.fechaVigencia}" th:text="'Vigente hasta: ' + ${c.fechaVigencia}"></span>
+            </div>
+            <div class="acciones">
+                <form th:if="${c.activa}" th:action="@{/admin/campanas/{id}/desactivar(id=${c.id})}"
+                      method="post" onsubmit="return confirm('¿Desactivar esta campaña?')">
+                    <button type="submit" class="btn btn-gris btn-sm">Desactivar</button>
+                </form>
+                <span th:unless="${c.activa}" style="font-size:12px;color:#aaa">Campaña desactivada</span>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

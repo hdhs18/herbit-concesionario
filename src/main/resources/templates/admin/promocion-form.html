@@ -1,0 +1,95 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0D1635">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Herbit">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/herbit-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+  <link rel="stylesheet" th:href="@{/css/herbit.css}">
+    <title>Nueva Promoción — Admin</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Segoe UI',sans-serif; background:#F1F5F9; }
+        .page { padding:28px 32px; max-width:680px; }
+        .back { color:#0D1635; text-decoration:none; font-size:13px; display:inline-block; margin-bottom:16px; }
+        .panel { background:white; border-radius:12px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.07); }
+        h2 { color:#0D1635; font-size:20px; margin-bottom:22px; }
+        .form-group { margin-bottom:18px; }
+        label { display:block; font-size:13px; font-weight:600; color:#444; margin-bottom:6px; }
+        input, select, textarea {
+            width:100%; padding:10px 12px; border:1px solid #ddd; border-radius:8px;
+            font-size:14px; font-family:inherit; transition:border-color .2s;
+        }
+        input:focus, select:focus, textarea:focus { outline:none; border-color:#0D1635; }
+        textarea { min-height:120px; resize:vertical; }
+        .row2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+        .btn { padding:11px 28px; border-radius:8px; font-size:14px; border:none;
+               cursor:pointer; font-weight:600; }
+        .btn-rojo  { background:#1A6FD9; color:white; }
+        .btn-azul  { background:#0D1635; color:white; text-decoration:none; display:inline-block; }
+        .acciones  { display:flex; gap:12px; margin-top:8px; }
+        .hint { color:#888; font-size:11px; margin-top:4px; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+
+<div class="page">
+    <a th:href="@{/admin/promociones}" class="back">← Volver a promociones</a>
+    <div class="panel">
+        <h2>🎉 Nueva Promoción</h2>
+        <form th:action="@{/admin/promociones/guardar}" method="post">
+            <div class="form-group">
+                <label>Título *</label>
+                <input type="text" name="titulo" required maxlength="150" placeholder="Ej: 20% de descuento en mantenimiento este mes">
+            </div>
+            <div class="row2">
+                <div class="form-group">
+                    <label>Tipo</label>
+                    <select name="tipo">
+                        <option value="DESCUENTO">Descuento especial</option>
+                        <option value="MANTENIMIENTO">Promo mantenimiento</option>
+                        <option value="ACCESORIO">Accesorios</option>
+                        <option value="FINANCIACION">Financiación</option>
+                        <option value="NUEVO_MODELO">Nuevo modelo</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Destinatarios</label>
+                    <select name="destinatarios">
+                        <option value="TODOS">Todos los clientes</option>
+                    </select>
+                    <div class="hint">Más filtros disponibles próximamente.</div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Descripción / Detalle de la promoción *</label>
+                <textarea name="descripcion" required placeholder="Describe la promoción con todos los detalles: condiciones, beneficios, cómo aplica..."></textarea>
+            </div>
+            <div class="row2">
+                <div class="form-group">
+                    <label>Fecha inicio *</label>
+                    <input type="date" name="fechaInicio" required th:value="${#temporals.format(#temporals.createToday(),'yyyy-MM-dd')}">
+                </div>
+                <div class="form-group">
+                    <label>Fecha fin *</label>
+                    <input type="date" name="fechaFin" required>
+                </div>
+            </div>
+            <div class="acciones">
+                <button type="submit" class="btn btn-rojo">Crear promoción</button>
+                <a th:href="@{/admin/promociones}" class="btn btn-azul">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
+

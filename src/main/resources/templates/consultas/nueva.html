@@ -1,0 +1,108 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0D1635">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Herbit">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/herbit-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+  <link rel="stylesheet" th:href="@{/css/herbit.css}">
+    <title>Nueva Consulta</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Segoe UI',sans-serif; background:#F1F5F9; }
+        .page { padding:28px 32px; max-width:620px; }
+        .back { color:#0D1635; text-decoration:none; font-size:13px; display:inline-block; margin-bottom:16px; }
+        .panel { background:white; border-radius:12px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.07); }
+        h2 { color:#0D1635; font-size:20px; margin-bottom:22px; }
+        .form-group { margin-bottom:18px; }
+        label { display:block; font-size:13px; font-weight:600; color:#444; margin-bottom:6px; }
+        input, select, textarea {
+            width:100%; padding:10px 12px; border:1px solid #ddd; border-radius:8px;
+            font-size:14px; font-family:inherit;
+        }
+        input:focus, select:focus, textarea:focus { outline:none; border-color:#1A6FD9; }
+        textarea { min-height:140px; resize:vertical; }
+        .btn { padding:11px 28px; border-radius:8px; font-size:14px; border:none; cursor:pointer; font-weight:600; }
+        .btn-rojo { background:#1A6FD9; color:white; }
+        .btn-link { background:none; color:#0D1635; text-decoration:underline; cursor:pointer; border:none; font-size:14px; }
+        .acciones { display:flex; gap:16px; align-items:center; margin-top:8px; }
+        .cats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:0; }
+        .cat-btn { border:2px solid #ddd; border-radius:8px; padding:10px; text-align:center;
+                   cursor:pointer; transition:all .15s; background:white; }
+        .cat-btn:hover, .cat-btn.activa { border-color:#1A6FD9; background:#fff5f5; }
+        .cat-btn .icono { font-size:22px; display:block; margin-bottom:4px; }
+        .cat-btn .label { font-size:11px; color:#555; font-weight:600; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+
+<div class="page">
+    <a th:href="@{/consultas}" class="back">← Volver a mis consultas</a>
+    <div class="panel">
+        <h2>💬 Enviar una consulta</h2>
+        <form th:action="@{/consultas/guardar}" method="post" id="frmConsulta">
+
+            <div class="form-group">
+                <label>Categoría *</label>
+                <div class="cats">
+                    <label class="cat-btn" onclick="setCat('TECNICA')">
+                        <span class="icono">🔧</span>
+                        <span class="label">Técnica</span>
+                    </label>
+                    <label class="cat-btn" onclick="setCat('DOCUMENTOS')">
+                        <span class="icono">📄</span>
+                        <span class="label">Documentos</span>
+                    </label>
+                    <label class="cat-btn" onclick="setCat('GARANTIA')">
+                        <span class="icono">🛡️</span>
+                        <span class="label">Garantía</span>
+                    </label>
+                    <label class="cat-btn" onclick="setCat('FINANCIACION')">
+                        <span class="icono">💰</span>
+                        <span class="label">Financiación</span>
+                    </label>
+                    <label class="cat-btn" onclick="setCat('GENERAL')">
+                        <span class="icono">💬</span>
+                        <span class="label">General</span>
+                    </label>
+                </div>
+                <input type="hidden" name="categoria" id="categoriaInput" required>
+            </div>
+
+            <div class="form-group">
+                <label>Asunto *</label>
+                <input type="text" name="asunto" required maxlength="200"
+                       placeholder="Resumen breve de tu consulta">
+            </div>
+
+            <div class="form-group">
+                <label>Mensaje *</label>
+                <textarea name="mensaje" required
+                          placeholder="Describe con detalle tu pregunta o situación. Mientras más información nos des, mejor podremos ayudarte."></textarea>
+            </div>
+
+            <div class="acciones">
+                <button type="submit" class="btn btn-rojo">Enviar consulta</button>
+                <a th:href="@{/consultas}" class="btn-link">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+function setCat(val) {
+    document.getElementById('categoriaInput').value = val;
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('activa'));
+    event.currentTarget.classList.add('activa');
+}
+</script>
+</body>
+</html>
+

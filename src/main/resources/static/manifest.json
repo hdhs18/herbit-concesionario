@@ -1,0 +1,41 @@
+{
+  "name": "Herbit Concesionario",
+  "short_name": "Herbit",
+  "description": "Gestión de vehículos, citas y documentos del concesionario",
+  "start_url": "/login",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0D1635",
+  "theme_color": "#0D1635",
+  "lang": "es",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "/images/herbit-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/herbit-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Mis Vehículos",
+      "short_name": "Vehículos",
+      "url": "/vehiculos",
+      "icons": [{ "src": "/images/herbit-icon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Agendar Cita",
+      "short_name": "Citas",
+      "url": "/citas/nueva",
+      "icons": [{ "src": "/images/herbit-icon.svg", "sizes": "any" }]
+    }
+  ]
+}

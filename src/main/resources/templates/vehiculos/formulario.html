@@ -1,0 +1,137 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0D1635">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Herbit">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/herbit-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+  <link rel="stylesheet" th:href="@{/css/herbit.css}">
+    <title>Nuevo Vehículo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #F8FAFC; }
+        .navbar {
+            background: #0D1635; color: white;
+            padding: 16px 32px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .navbar h1 { font-size: 22px; }
+        .navbar span { color: #1A6FD9; }
+        .navbar a {
+            color: white; text-decoration: none;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 16px; border-radius: 8px; font-size: 14px;
+        }
+        .content {
+            max-width: 600px; margin: 40px auto; padding: 0 20px;
+        }
+        .form-card {
+            background: white; border-radius: 16px;
+            padding: 40px; box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+        }
+        .form-card h2 { color: #0D1635; margin-bottom: 28px; font-size: 22px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-size: 14px; font-weight: 600;
+                color: #333; margin-bottom: 6px; }
+        input, select {
+            width: 100%; padding: 11px 14px;
+            border: 2px solid #e0e0e0; border-radius: 8px;
+            font-size: 14px; outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus { border-color: #1A6FD9; }
+        .fila-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .alert-err {
+            background: #fff0f0; border: 1px solid #1A6FD9;
+            color: #1557B0; padding: 12px; border-radius: 8px; margin-bottom: 20px;
+        }
+        .btn-guardar {
+            width: 100%; padding: 14px;
+            background: #1A6FD9; color: white;
+            border: none; border-radius: 8px;
+            font-size: 16px; font-weight: 600; cursor: pointer;
+            margin-top: 8px;
+        }
+        .btn-guardar:hover { background: #1557B0; }
+        .btn-cancelar {
+            display: block; text-align: center;
+            margin-top: 16px; color: #888;
+            text-decoration: none; font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/nav :: navbar}"></div>
+
+<div class="content">
+    <div class="form-card">
+        <h2>🚗 Registrar vehículo</h2>
+
+        <div th:if="${error}" class="alert-err" th:text="${error}"></div>
+
+        <form th:action="@{/vehiculos/guardar}" method="post"
+              th:object="${vehiculo}">
+
+            <div class="form-group">
+                <label>Placa *</label>
+                <input type="text" th:field="*{placa}"
+                       placeholder="Ej: ABC123" required
+                       style="text-transform:uppercase"/>
+            </div>
+
+            <div class="fila-dos">
+                <div class="form-group">
+                    <label>Marca *</label>
+                    <input type="text" th:field="*{marca}"
+                           placeholder="Ej: Toyota" required/>
+                </div>
+                <div class="form-group">
+                    <label>Modelo *</label>
+                    <input type="text" th:field="*{modelo}"
+                           placeholder="Ej: Corolla" required/>
+                </div>
+            </div>
+
+            <div class="fila-dos">
+                <div class="form-group">
+                    <label>Año *</label>
+                    <input type="number" th:field="*{anio}"
+                           placeholder="2020" min="1990" max="2026" required/>
+                </div>
+                <div class="form-group">
+                    <label>Color</label>
+                    <input type="text" th:field="*{color}" placeholder="Blanco"/>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Ciudad</label>
+                <select th:field="*{ciudad}">
+                    <option value="">Selecciona ciudad</option>
+                    <option value="Bogotá">Bogotá</option>
+                    <option value="Medellín">Medellín</option>
+                    <option value="Cali">Cali</option>
+                    <option value="Barranquilla">Barranquilla</option>
+                    <option value="Bucaramanga">Bucaramanga</option>
+                    <option value="Cartagena">Cartagena</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-guardar">Guardar vehículo</button>
+        </form>
+
+        <a th:href="@{/vehiculos}" class="btn-cancelar">Cancelar</a>
+    </div>
+</div>
+
+</body>
+</html>

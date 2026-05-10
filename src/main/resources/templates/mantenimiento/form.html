@@ -1,0 +1,115 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0D1635">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Herbit">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/herbit-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+  <link rel="stylesheet" th:href="@{/css/herbit.css}">
+    <title>Registrar Servicio</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Segoe UI',sans-serif; background:#F1F5F9; }
+        .page { padding:28px 32px; max-width:640px; }
+        .back { color:#0D1635; text-decoration:none; font-size:13px; display:inline-block; margin-bottom:16px; }
+        .vehiculo-chip { background:#0D1635; color:white; border-radius:10px;
+                         padding:12px 18px; margin-bottom:20px; display:flex; gap:16px; align-items:center; }
+        .vehiculo-chip .placa { background:#1A6FD9; padding:3px 12px; border-radius:6px;
+                                font-weight:700; font-size:14px; letter-spacing:1px; }
+        .vehiculo-chip .nombre { font-size:15px; font-weight:600; }
+        .panel { background:white; border-radius:12px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.07); }
+        h2 { color:#0D1635; font-size:20px; margin-bottom:22px; }
+        .form-group { margin-bottom:18px; }
+        label { display:block; font-size:13px; font-weight:600; color:#444; margin-bottom:6px; }
+        input, select, textarea {
+            width:100%; padding:10px 12px; border:1px solid #ddd; border-radius:8px;
+            font-size:14px; font-family:inherit;
+        }
+        input:focus, select:focus, textarea:focus { outline:none; border-color:#27B357; }
+        textarea { min-height:90px; resize:vertical; }
+        .row2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+        .row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+        .btn { padding:11px 28px; border-radius:8px; font-size:14px; border:none; cursor:pointer; font-weight:600; }
+        .btn-verde { background:#27B357; color:white; }
+        .btn-link  { background:none; color:#0D1635; text-decoration:underline; cursor:pointer; border:none; font-size:14px; }
+        .acciones  { display:flex; gap:16px; align-items:center; margin-top:8px; }
+        .hint { color:#888; font-size:11px; margin-top:4px; }
+        .seccion { font-size:12px; text-transform:uppercase; color:#aaa; font-weight:700;
+                   letter-spacing:.5px; margin:20px 0 12px; border-top:1px solid #f0f0f0; padding-top:16px; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+
+<div class="page">
+    <a th:href="@{/mantenimiento/vehiculo/{id}(id=${vehiculo.id})}" class="back">← Volver al historial</a>
+
+    <div class="vehiculo-chip">
+        <span class="placa" th:text="${vehiculo.placa}"></span>
+        <span class="nombre" th:text="${vehiculo.marca + ' ' + vehiculo.modelo + ' ' + vehiculo.anio}"></span>
+    </div>
+
+    <div class="panel">
+        <h2>🔧 Registrar servicio de mantenimiento</h2>
+        <form th:action="@{/mantenimiento/guardar}" method="post">
+            <input type="hidden" name="vehiculoId" th:value="${vehiculo.id}">
+
+            <div class="seccion">Servicio realizado</div>
+            <div class="row2">
+                <div class="form-group">
+                    <label>Fecha del servicio *</label>
+                    <input type="date" name="fechaUltimoServicio" required
+                           th:max="${#temporals.format(#temporals.createToday(),'yyyy-MM-dd')}">
+                </div>
+                <div class="form-group">
+                    <label>Kilómetros al momento del servicio *</label>
+                    <input type="number" name="kmUltimoServicio" required min="0" placeholder="Ej: 45000">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Descripción del servicio</label>
+                <textarea name="descripcionServicio"
+                          placeholder="Ej: Cambio de aceite 5W-30, filtro de aire, revisión de frenos..."></textarea>
+            </div>
+            <div class="row2">
+                <div class="form-group">
+                    <label>Taller / Concesionario</label>
+                    <input type="text" name="taller" placeholder="Nombre del taller">
+                </div>
+                <div class="form-group">
+                    <label>Costo (COP)</label>
+                    <input type="number" name="costo" min="0" step="1000" placeholder="Ej: 250000">
+                </div>
+            </div>
+
+            <div class="seccion">Próximo servicio programado</div>
+            <div class="row2">
+                <div class="form-group">
+                    <label>Km para el próximo servicio *</label>
+                    <input type="number" name="kmProximoServicio" required min="0" placeholder="Ej: 50000">
+                    <div class="hint">Kilómetros totales en los que se debe hacer el próximo servicio.</div>
+                </div>
+                <div class="form-group">
+                    <label>Fecha estimada (opcional)</label>
+                    <input type="date" name="fechaProximoServicio">
+                    <div class="hint">Si no conoces la fecha, déjalo en blanco.</div>
+                </div>
+            </div>
+
+            <div class="acciones">
+                <button type="submit" class="btn btn-verde">Guardar servicio</button>
+                <a th:href="@{/mantenimiento/vehiculo/{id}(id=${vehiculo.id})}" class="btn-link">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
+

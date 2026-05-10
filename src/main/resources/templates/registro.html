@@ -1,0 +1,131 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0D1635">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Herbit">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/herbit-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Herbit — Crear cuenta</title>
+  <link rel="stylesheet" th:href="@{/css/herbit.css}">
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: flex; justify-content: center; align-items: flex-start;
+      min-height: 100vh; background: #F1F5F9; padding: 40px 16px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    .wrapper { width: 100%; max-width: 480px; }
+    .brand-header {
+      text-align: center; margin-bottom: 28px;
+    }
+    .brand-logo { display: inline-flex; align-items: center; gap: 12px; }
+    .brand-name { font-size: 32px; font-weight: 800; letter-spacing: -0.5px; }
+    .brand-name .azul  { color: #1A6FD9; }
+    .brand-name .verde { color: #27B357; }
+    .brand-tagline { color: #64748B; font-size: 13px; margin-top: 6px; }
+
+    .card {
+      background: white; border-radius: 16px;
+      padding: 36px 32px;
+      box-shadow: 0 4px 24px rgba(13,22,53,0.09);
+    }
+    .card h2 { font-size: 20px; font-weight: 700; color: #0D1635; margin-bottom: 22px; }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+    .form-input {
+      width: 100%; padding: 11px 13px;
+      border: 1.5px solid #E2E8F0; border-radius: 9px;
+      font-size: 14px; font-family: inherit; background: white;
+      transition: border-color 0.2s, box-shadow 0.2s; color: #1E293B;
+    }
+    .form-input:focus { outline: none; border-color: #1A6FD9; box-shadow: 0 0 0 3px rgba(26,111,217,0.12); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .btn-register {
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg, #1A6FD9, #27B357);
+      color: white; border: none; border-radius: 10px;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      margin-top: 8px; transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-register:hover { opacity: 0.92; transform: translateY(-1px); }
+    .alert-error {
+      background: #FEE2E2; border: 1px solid #FECACA; color: #DC2626;
+      padding: 12px 16px; border-radius: 9px; font-size: 13px;
+      margin-bottom: 18px; display: flex; gap: 8px; align-items: center;
+    }
+    .link-login { text-align: center; margin-top: 20px; font-size: 14px; color: #64748B; }
+    .link-login a { color: #1A6FD9; font-weight: 600; text-decoration: none; }
+    .link-login a:hover { text-decoration: underline; }
+    .hint { color: #94A3B8; font-size: 11px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+
+    <!-- Encabezado de marca -->
+    <div class="brand-header">
+      <div class="brand-logo">
+        <svg width="36" height="32" viewBox="0 0 32 28" fill="none">
+          <rect x="0"  y="8"  width="6" height="20" rx="2" fill="#1A6FD9"/>
+          <rect x="8"  y="0"  width="6" height="28" rx="2" fill="#1A6FD9"/>
+          <rect x="18" y="4"  width="6" height="24" rx="2" fill="#27B357"/>
+          <rect x="26" y="10" width="6" height="18" rx="2" fill="#27B357"/>
+        </svg>
+        <div class="brand-name"><span class="azul">Her</span><span class="verde">bit</span></div>
+      </div>
+      <p class="brand-tagline">Gestión de Concesionario</p>
+    </div>
+
+    <div class="card">
+      <h2>👤 Crear cuenta nueva</h2>
+
+      <div th:if="${error}" class="alert-error"><span>⚠️</span> <span th:text="${error}"></span></div>
+
+      <form th:action="@{/registro}" method="post">
+        <div class="form-group">
+          <label class="form-label">Nombre completo *</label>
+          <input class="form-input" type="text" name="nombre" required
+                 placeholder="Ej: Juan Pérez" maxlength="100">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Correo electrónico *</label>
+          <input class="form-input" type="email" name="email" required
+                 placeholder="tucorreo@ejemplo.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Teléfono</label>
+          <input class="form-input" type="tel" name="telefono"
+                 placeholder="Ej: 3001234567" maxlength="20">
+        </div>
+        <div class="row2">
+          <div class="form-group">
+            <label class="form-label">Contraseña *</label>
+            <input class="form-input" type="password" name="password" required
+                   placeholder="••••••••" minlength="6">
+            <div class="hint">Mínimo 6 caracteres</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirmar contraseña *</label>
+            <input class="form-input" type="password" name="confirmarPassword" required
+                   placeholder="••••••••">
+          </div>
+        </div>
+        <button type="submit" class="btn-register">Crear mi cuenta →</button>
+      </form>
+    </div>
+
+    <p class="link-login">
+      ¿Ya tienes cuenta? <a th:href="@{/login}">Iniciar sesión</a>
+    </p>
+  </div>
+</body>
+</html>
+

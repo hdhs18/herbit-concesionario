@@ -1,0 +1,366 @@
+/* ═══════════════════════════════════════════════════════════
+   HERBIT — Sistema de Gestión de Concesionario
+   Paleta de marca extraída del logo corporativo
+   Azul: #1A6FD9  |  Verde: #27B357  |  Oscuro: #0D1635
+═══════════════════════════════════════════════════════════ */
+
+:root {
+  /* Colores de marca */
+  --h-blue:          #1A6FD9;
+  --h-blue-hover:    #155FB8;
+  --h-blue-light:    #EBF3FF;
+  --h-blue-border:   #C3DCFA;
+
+  --h-green:         #27B357;
+  --h-green-hover:   #1E9448;
+  --h-green-light:   #EDFAF2;
+  --h-green-border:  #B2EBCA;
+
+  --h-dark:          #0D1635;
+  --h-dark-2:        #162040;
+
+  /* Semánticos (no cambian — rojo=peligro, ámbar=alerta) */
+  --h-danger:        #DC2626;
+  --h-danger-light:  #FEE2E2;
+  --h-danger-border: #FECACA;
+  --h-warning:       #D97706;
+  --h-warning-light: #FEF3C7;
+
+  /* UI */
+  --h-bg:            #F1F5F9;
+  --h-surface:       #FFFFFF;
+  --h-border:        #E2E8F0;
+  --h-text:          #1E293B;
+  --h-muted:         #64748B;
+  --h-shadow:        0 2px 8px rgba(13,22,53,0.09);
+  --h-radius:        12px;
+}
+
+/* ── Reset base ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--h-bg);
+  color: var(--h-text);
+  margin: 0;
+}
+
+/* ── BOTONES ────────────────────────────────────────────── */
+/* Azul Herbit — acciones primarias */
+.btn-rojo,
+.btn-primary,
+.btn-nuevo,
+.btn-guardar {
+  background: var(--h-blue) !important;
+  color: #fff !important;
+  border: none !important;
+}
+.btn-rojo:hover,
+.btn-primary:hover { background: var(--h-blue-hover) !important; }
+
+/* Verde Herbit — confirmar / éxito */
+.btn-verde,
+.btn-success {
+  background: var(--h-green) !important;
+  color: #fff !important;
+  border: none !important;
+}
+.btn-verde:hover { background: var(--h-green-hover) !important; }
+
+/* Oscuro Herbit — secundario / neutro */
+.btn-azul,
+.btn-dark {
+  background: var(--h-dark) !important;
+  color: #fff !important;
+  border: none !important;
+}
+.btn-azul:hover { background: var(--h-dark-2) !important; }
+
+/* Gris neutro */
+.btn-gris { background: #E2E8F0 !important; color: var(--h-text) !important; }
+
+/* Link-button */
+.btn-link,
+.btn-cancelar {
+  color: var(--h-blue) !important;
+  text-decoration: underline !important;
+  background: none !important;
+  border: none !important;
+}
+
+/* ── BADGES / ESTADO ────────────────────────────────────── */
+/* Semánticos: rojo=peligro, amarillo=alerta, verde=éxito  */
+.badge-rojo    { background: var(--h-danger-light)  !important; color: var(--h-danger)  !important; }
+.badge-amarillo{ background: var(--h-warning-light) !important; color: var(--h-warning) !important; }
+.badge-verde   { background: var(--h-green-light)   !important; color: var(--h-green-hover) !important; }
+.badge-azul    { background: var(--h-blue-light)    !important; color: var(--h-blue)    !important; }
+.badge-gris    { background: #F1F5F9 !important; color: var(--h-muted) !important; }
+
+/* ── TARJETAS BORDE SUPERIOR ────────────────────────────── */
+.card.rojo,    .card-rojo    { border-top-color: var(--h-blue)  !important; }
+.card.azul,    .card-azul    { border-top-color: var(--h-dark)  !important; }
+.card.verde,   .card-verde   { border-top-color: var(--h-green) !important; }
+.card.naranja, .card-naranja { border-top-color: var(--h-warning) !important; }
+.card.violeta, .card-violeta { border-top-color: var(--h-blue-hover) !important; }
+
+/* ── TARJETAS BORDE IZQUIERDO (estado citas) ────────────── */
+.card.amarillo { border-left-color: var(--h-warning) !important; }
+.card.verde    { border-left-color: var(--h-green)   !important; }
+.card.rojo     { border-left-color: var(--h-danger)  !important; }
+.card.azul     { border-left-color: var(--h-dark)    !important; }
+
+/* ── ESTADÍSTICAS (dashboard) ───────────────────────────── */
+.stat.rojo    { border-top-color: var(--h-blue)    !important; }
+.stat.azul    { border-top-color: var(--h-dark)    !important; }
+.stat.verde   { border-top-color: var(--h-green)   !important; }
+.stat.naranja { border-top-color: var(--h-warning) !important; }
+
+/* ── MÓDULOS ACCESO RÁPIDO ──────────────────────────────── */
+.modulo.rojo    { border-bottom-color: var(--h-blue)        !important; }
+.modulo.azul    { border-bottom-color: var(--h-dark)        !important; }
+.modulo.verde   { border-bottom-color: var(--h-green)       !important; }
+.modulo.naranja { border-bottom-color: var(--h-warning)     !important; }
+.modulo.violeta { border-bottom-color: var(--h-blue-hover)  !important; }
+
+/* ── CAMPAÑAS SEGURIDAD ─────────────────────────────────── */
+.camp-card.recall     { border-left-color: var(--h-danger)  !important; }
+.camp-card.inspeccion { border-left-color: var(--h-warning) !important; }
+.camp-card.software   { border-left-color: var(--h-blue)    !important; }
+.camp-card.info       { border-left-color: var(--h-green)   !important; }
+
+/* Tipo badge campañas */
+.tipo-rojo     { background: var(--h-danger-light)  !important; color: var(--h-danger)  !important; }
+.tipo-amarillo { background: var(--h-warning-light) !important; color: var(--h-warning) !important; }
+.tipo-azul     { background: var(--h-blue-light)    !important; color: var(--h-blue)    !important; }
+.tipo-verde    { background: var(--h-green-light)   !important; color: var(--h-green-hover) !important; }
+
+/* ── PROMO CARDS ────────────────────────────────────────── */
+.promo-card        { border-top-color: var(--h-blue) !important; }
+.promo-badge       { background: var(--h-blue-light) !important; color: var(--h-blue) !important; }
+.promo-mini        { background: linear-gradient(135deg, var(--h-blue), var(--h-blue-hover)) !important; }
+
+/* ── FORMULARIOS ────────────────────────────────────────── */
+input:focus, select:focus, textarea:focus {
+  outline: none !important;
+  border-color: var(--h-blue) !important;
+  box-shadow: 0 0 0 3px rgba(26,111,217,0.12) !important;
+}
+
+/* ── LINKS ──────────────────────────────────────────────── */
+.ver-todo { color: var(--h-blue) !important; }
+a.back    { color: var(--h-dark) !important; }
+
+/* ── FONDO DE PÁGINA ────────────────────────────────────── */
+body { background: var(--h-bg); }
+
+/* ── TABLAS — thead ─────────────────────────────────────── */
+table thead th {
+  background: var(--h-dark) !important;
+  color: #fff !important;
+}
+
+/* ── ALERTAS FLASH ──────────────────────────────────────── */
+/* Éxito (verde Herbit) — el fragmento flash usa clase .flash-ok */
+.flash-ok { background: var(--h-green) !important; color: white !important; }
+
+/* ── SECCIÓN ALERTA DE DOCUMENTOS (dashboard) ───────────── */
+.alerta-banner { border-color: var(--h-danger-border) !important; }
+.alerta-banner h3 { color: var(--h-danger) !important; }
+
+/* ── BIENVENIDA (navbtn link activo) ────────────────────── */
+.navbtn:hover { background: rgba(26,111,217,0.18) !important; }
+.navbtn-alert { color: #FCD34D !important; }
+
+/* ── CAMP-MINI en dashboard ─────────────────────────────── */
+.camp-mini        { border-left-color: var(--h-warning) !important; background: var(--h-warning-light) !important; }
+.camp-mini.recall { border-left-color: var(--h-danger)  !important; background: var(--h-danger-light) !important; }
+
+/* ── PANEL HEAD border-bottom ───────────────────────────── */
+.panel-head { border-bottom-color: var(--h-border) !important; }
+
+/* ── HISTORIAL / KM chip ────────────────────────────────── */
+.km-chip { background: var(--h-dark) !important; }
+
+/* ── PROXIMO SERVICIO ───────────────────────────────────── */
+.proximo-verde    { background: var(--h-green-light)   !important; border-left-color: var(--h-green)   !important; }
+.proximo-amarillo { background: var(--h-warning-light) !important; border-left-color: var(--h-warning) !important; }
+
+/* ═══════════════════════════════════════════════════════════
+   RESPONSIVE MÓVIL — Herbit PWA
+   Hace que toda la app funcione bien en celulares
+═══════════════════════════════════════════════════════════ */
+
+/* ── Base móvil ─────────────────────────────────────────── */
+@media (max-width: 768px) {
+
+  /* Padding general de páginas */
+  .content  { padding: 16px !important; }
+  .page     { padding: 16px 16px !important; }
+
+  /* Grids de tarjetas → una columna */
+  .grid,
+  .campanas-grid,
+  .promos-grid { grid-template-columns: 1fr !important; }
+
+  /* Filas de 2 columnas en formularios → una sola */
+  .fila-dos,
+  .row2,
+  .row3 { grid-template-columns: 1fr !important; }
+
+  /* Cabeceras de página → columna */
+  .header-page {
+    flex-direction: column !important;
+    gap: 12px !important;
+    align-items: flex-start !important;
+  }
+
+  /* Botón nuevo ocupa todo el ancho */
+  .btn-nuevo { width: 100% !important; text-align: center !important; box-sizing: border-box !important; }
+
+  /* Tablas: scroll horizontal en vez de desbordarse */
+  .card-table { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+  table       { min-width: 560px; }
+
+  /* Formularios */
+  .form-card  { padding: 24px 16px !important; }
+  .panel      { padding: 20px 16px !important; }
+
+  /* Dashboard stat cards → 2 columnas */
+  .stats-grid { grid-template-columns: 1fr 1fr !important; }
+
+  /* Dashboard modules → 2 columnas */
+  .modules-grid { grid-template-columns: 1fr 1fr !important; }
+
+  /* CTA box → columna */
+  .cta-box {
+    flex-direction: column !important;
+    gap: 16px !important;
+    text-align: center !important;
+  }
+  .cta-box .btn { width: 100% !important; text-align: center !important; }
+
+  /* Toolbar historial */
+  .toolbar {
+    flex-direction: column !important;
+    gap: 10px !important;
+    align-items: flex-start !important;
+  }
+  .toolbar .btn { width: 100% !important; text-align: center !important; }
+
+  /* Header card de historial */
+  .header-card {
+    flex-direction: column !important;
+    gap: 10px !important;
+    align-items: flex-start !important;
+  }
+
+  /* Card acciones → columna en móvil */
+  .card-actions { flex-direction: column !important; }
+  .btn-docs     { flex: none !important; }
+
+  /* Vehiculo chip del form */
+  .vehiculo-chip { flex-wrap: wrap !important; }
+
+  /* Botón guardar siempre ancho completo */
+  .btn-guardar  { width: 100% !important; }
+  .btn-verde[type="submit"] { width: 100% !important; }
+
+  /* Select y inputs → ancho completo garantizado */
+  input, select, textarea { font-size: 16px !important; } /* evita zoom en iOS */
+
+  /* Acciones del form → columna */
+  .acciones { flex-direction: column !important; }
+  .acciones .btn { width: 100% !important; text-align: center !important; }
+  .acciones .btn-link { text-align: center !important; }
+
+  /* Seccion titulo con num badge */
+  .seccion-titulo { font-size: 14px !important; }
+
+  /* Admin: panel stats */
+  .admin-stats { grid-template-columns: 1fr 1fr !important; }
+
+  /* Texto largo en tarjetas → truncar */
+  .camp-desc, .promo-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+/* ── Pantallas muy pequeñas (< 400px) ───────────────────── */
+@media (max-width: 400px) {
+  .stats-grid   { grid-template-columns: 1fr !important; }
+  .modules-grid { grid-template-columns: 1fr !important; }
+  .admin-stats  { grid-template-columns: 1fr !important; }
+  .fila-dos, .row2, .row3 { grid-template-columns: 1fr !important; }
+}
+
+/* ── Banner de instalación PWA (se muestra en JS si disponible) ── */
+#pwa-install-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: linear-gradient(135deg, #0D1635, #162040);
+  color: white;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 9999;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.3);
+  border-top: 2px solid #1A6FD9;
+  animation: slideUp 0.4s ease;
+}
+#pwa-install-bar .pwa-text { font-size: 13px; line-height: 1.4; }
+#pwa-install-bar .pwa-text strong { color: #1A6FD9; }
+#pwa-install-bar .pwa-btn-install {
+  background: linear-gradient(135deg, #1A6FD9, #27B357);
+  color: white; border: none;
+  padding: 9px 18px; border-radius: 8px;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer; white-space: nowrap; flex-shrink: 0;
+}
+#pwa-install-bar .pwa-btn-close {
+  background: none; border: none;
+  color: rgba(255,255,255,0.5);
+  font-size: 20px; cursor: pointer;
+  padding: 0 4px; flex-shrink: 0;
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+.proximo-rojo     { background: var(--h-danger-light)  !important; border-left-color: var(--h-danger)  !important; }
+
+/* ── PLACA CHIP ─────────────────────────────────────────── */
+.placa-chip,
+.card-placa-badge { background: var(--h-dark) !important; }
+
+/* ── SECCIÓN TÍTULO ALERTAS ─────────────────────────────── */
+.seccion-titulo .cuenta { background: var(--h-danger) !important; }
+
+/* ── CTA BOX (novedades) ────────────────────────────────── */
+.cta-box { background: var(--h-dark) !important; }
+
+/* ── EMPTY ICON color ───────────────────────────────────── */
+.empty { color: var(--h-muted) !important; }
+
+/* ── DIAS VENCE ─────────────────────────────────────────── */
+.dias-rojo    { color: var(--h-danger)  !important; }
+.dias-amarillo{ color: var(--h-warning) !important; }
+
+/* ── TIPO INFO BOX (campana-form) ───────────────────────── */
+.tipo-info { background: var(--h-blue-light) !important; border-color: var(--h-blue-border) !important; color: var(--h-dark) !important; }
+
+/* ── INFO BOX (citas/nueva) ─────────────────────────────── */
+.info-box { background: var(--h-blue-light) !important; border-color: var(--h-blue-border) !important; color: var(--h-dark) !important; }
+
+/* ── SCROLL SUAVE ───────────────────────────────────────── */
+html { scroll-behavior: smooth; }
+
+/* ── TRANSICIONES GLOBALES ──────────────────────────────── */
+.btn, .card, .modulo, .stat {
+  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}

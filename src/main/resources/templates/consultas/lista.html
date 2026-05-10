@@ -1,0 +1,84 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0D1635">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Herbit">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/herbit-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+  <link rel="stylesheet" th:href="@{/css/herbit.css}">
+    <title>Mis Consultas</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Segoe UI',sans-serif; background:#F1F5F9; }
+        .page { padding:28px 32px; }
+        .toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+        h2 { color:#0D1635; font-size:22px; }
+        .btn { display:inline-block; padding:9px 18px; border-radius:8px; font-size:13px;
+               text-decoration:none; font-weight:600; }
+        .btn-rojo { background:#1A6FD9; color:white; }
+        .lista { display:flex; flex-direction:column; gap:14px; }
+        .card { background:white; border-radius:12px; padding:20px 22px;
+                box-shadow:0 2px 8px rgba(0,0,0,0.07); border-left:5px solid #ddd; }
+        .card.rojo     { border-color:#1A6FD9; }
+        .card.amarillo { border-color:#f4a261; }
+        .card.verde    { border-color:#27B357; }
+        .card-head { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
+        .card-asunto { font-size:15px; font-weight:700; color:#0D1635; }
+        .card-fecha  { font-size:12px; color:#aaa; }
+        .card-cat    { font-size:12px; color:#888; margin-bottom:10px; }
+        .card-msg    { font-size:13px; color:#555; line-height:1.5; }
+        .respuesta   { margin-top:12px; background:#f0faf4; border-left:3px solid #27B357;
+                       padding:10px 14px; border-radius:0 8px 8px 0; font-size:13px; color:#333; }
+        .respuesta strong { display:block; font-size:11px; color:#27B357; margin-bottom:4px; }
+        .badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+        .badge-rojo    { background:#fde8ea; color:#1557B0; }
+        .badge-amarillo{ background:#fff3cd; color:#856404; }
+        .badge-verde   { background:#d4edda; color:#155724; }
+        .empty { background:white; border-radius:12px; padding:48px; text-align:center; color:#aaa; }
+        .empty-icon { font-size:48px; margin-bottom:12px; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+<div th:replace="~{fragments/nav :: flash}"></div>
+
+<div class="page">
+    <div class="toolbar">
+        <h2>💬 Mis Consultas</h2>
+        <a th:href="@{/consultas/nueva}" class="btn btn-rojo">+ Nueva consulta</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(consultas)}" class="empty">
+        <div class="empty-icon">💬</div>
+        <p>Aún no has enviado ninguna consulta.</p><br>
+        <a th:href="@{/consultas/nueva}" class="btn btn-rojo">Hacer mi primera consulta</a>
+    </div>
+
+    <div class="lista" th:if="${!#lists.isEmpty(consultas)}">
+        <div th:each="c : ${consultas}" th:class="'card ' + ${c.estadoColor}">
+            <div class="card-head">
+                <div class="card-asunto" th:text="${c.asunto}"></div>
+                <div style="display:flex;gap:8px;align-items:center">
+                    <span class="card-fecha" th:text="${#temporals.format(c.fechaCreacion,'dd/MM/yyyy')}"></span>
+                    <span th:text="${c.estado}" th:class="'badge badge-' + ${c.estadoColor}"></span>
+                </div>
+            </div>
+            <div class="card-cat" th:text="'Categoría: ' + ${c.categoriaTexto}"></div>
+            <div class="card-msg" th:text="${c.mensaje}"></div>
+            <div th:if="${c.respuesta != null}" class="respuesta">
+                <strong>Respuesta del concesionario</strong>
+                <span th:text="${c.respuesta}"></span>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

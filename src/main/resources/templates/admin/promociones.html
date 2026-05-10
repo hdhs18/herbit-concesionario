@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0D1635">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Herbit">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/herbit-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+  <link rel="stylesheet" th:href="@{/css/herbit.css}">
+    <title>Promociones — Admin</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Segoe UI',sans-serif; background:#F1F5F9; }
+        .page { padding:28px 32px; }
+        .toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+        h2 { color:#0D1635; font-size:22px; }
+        .btn { display:inline-block; padding:9px 18px; border-radius:8px; font-size:13px;
+               text-decoration:none; border:none; cursor:pointer; font-weight:600; }
+        .btn-rojo  { background:#1A6FD9; color:white; }
+        .btn-azul  { background:#0D1635; color:white; }
+        .btn-verde { background:#27B357; color:white; }
+        .btn-sm    { padding:5px 12px; font-size:12px; border-radius:6px; }
+        .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:20px; }
+        .card { background:white; border-radius:12px; padding:20px 22px;
+                box-shadow:0 2px 8px rgba(0,0,0,0.07); border-top:4px solid #1A6FD9; }
+        .card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
+        .card-titulo { font-size:16px; font-weight:700; color:#0D1635; }
+        .badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+        .badge-verde  { background:#d4edda; color:#155724; }
+        .badge-rojo   { background:#fde8ea; color:#1557B0; }
+        .badge-gris   { background:#f0f0f0; color:#666; }
+        .desc { color:#555; font-size:13px; line-height:1.5; margin:10px 0; }
+        .meta { color:#888; font-size:12px; display:flex; gap:16px; flex-wrap:wrap; margin-bottom:14px; }
+        .acciones { display:flex; gap:8px; border-top:1px solid #f0f0f0; padding-top:14px; }
+        .enviados { background:#fff3cd; color:#856404; border-radius:6px; padding:4px 10px; font-size:12px; }
+        .empty { background:white; border-radius:12px; padding:40px; text-align:center; color:#aaa; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+<div th:replace="~{fragments/nav :: flash}"></div>
+
+<div class="page">
+    <div class="toolbar">
+        <h2>🎉 Promociones</h2>
+        <a th:href="@{/admin/promociones/nueva}" class="btn btn-rojo">+ Nueva promoción</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(promociones)}" class="empty">
+        No hay promociones creadas aún. Crea la primera.
+    </div>
+
+    <div class="grid" th:if="${!#lists.isEmpty(promociones)}">
+        <div class="card" th:each="p : ${promociones}">
+            <div class="card-header">
+                <div class="card-titulo" th:text="${p.titulo}"></div>
+                <span th:if="${p.estaVigente()}" class="badge badge-verde">Vigente</span>
+                <span th:unless="${p.estaVigente()}" class="badge badge-gris">Fuera de vigencia</span>
+            </div>
+            <div class="meta">
+                <span th:text="'📂 ' + ${p.tipoTexto}"></span>
+                <span th:text="'📅 ' + ${p.fechaInicio} + ' al ' + ${p.fechaFin}"></span>
+                <span th:text="'👥 ' + ${p.destinatarios}"></span>
+            </div>
+            <div class="desc" th:text="${#strings.abbreviate(p.descripcion, 140)}"></div>
+            <div th:if="${p.enviada}" class="enviados">
+                ✉️ Enviada el <span th:text="${#temporals.format(p.fechaEnvio,'dd/MM/yyyy')}"></span>
+                — <span th:text="${p.totalEnviados}"></span> destinatarios
+            </div>
+            <div class="acciones">
+                <form th:if="${!p.enviada}" th:action="@{/admin/promociones/{id}/enviar(id=${p.id})}"
+                      method="post" onsubmit="return confirm('¿Enviar esta promoción por email a todos los clientes?')">
+                    <button type="submit" class="btn btn-verde btn-sm">✉️ Enviar ahora</button>
+                </form>
+                <form th:action="@{/admin/promociones/{id}/desactivar(id=${p.id})}" method="post"
+                      onsubmit="return confirm('¿Desactivar esta promoción?')">
+                    <button type="submit" class="btn btn-azul btn-sm">Desactivar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

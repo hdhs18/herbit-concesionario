@@ -1,0 +1,142 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0D1635">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Herbit">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/herbit-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+  <link rel="stylesheet" th:href="@{/css/herbit.css}">
+    <title>Novedades y Promociones</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Segoe UI',sans-serif; background:#F1F5F9; }
+        .page { padding:28px 32px; }
+        h2 { color:#0D1635; font-size:22px; margin-bottom:6px; }
+        .subtitulo { color:#888; font-size:13px; margin-bottom:28px; }
+
+        /* ── Campañas de seguridad ── */
+        .seccion-titulo { font-size:16px; font-weight:700; color:#0D1635;
+                          margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+        .seccion-titulo .num { background:#1A6FD9; color:white; border-radius:20px;
+                               padding:1px 9px; font-size:12px; }
+        .campanas-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:16px; margin-bottom:36px; }
+
+        .camp-card { background:white; border-radius:12px; padding:20px 22px;
+                     box-shadow:0 2px 8px rgba(0,0,0,0.07); }
+        .camp-card.recall     { border-left:5px solid #1A6FD9; }
+        .camp-card.inspeccion { border-left:5px solid #f4a261; }
+        .camp-card.software   { border-left:5px solid #0D1635; }
+        .camp-card.info       { border-left:5px solid #27B357; }
+
+        .camp-tipo { display:inline-block; padding:3px 10px; border-radius:20px;
+                     font-size:11px; font-weight:700; margin-bottom:8px; }
+        .tipo-rojo     { background:#fde8ea; color:#1557B0; }
+        .tipo-amarillo { background:#fff3cd; color:#856404; }
+        .tipo-azul     { background:#dce8f8; color:#0D1635; }
+        .tipo-verde    { background:#d4edda; color:#155724; }
+
+        .camp-titulo { font-size:15px; font-weight:700; color:#0D1635; margin-bottom:6px; }
+        .camp-desc   { font-size:13px; color:#555; line-height:1.55; margin-bottom:10px; }
+        .camp-meta   { font-size:11px; color:#aaa; display:flex; gap:12px; flex-wrap:wrap; }
+
+        /* ── Promociones ── */
+        .promos-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-bottom:36px; }
+        .promo-card { background:white; border-radius:12px; padding:20px 22px;
+                      box-shadow:0 2px 8px rgba(0,0,0,0.07); border-top:4px solid #1A6FD9; }
+        .promo-badge { display:inline-block; padding:3px 10px; border-radius:20px;
+                       font-size:11px; font-weight:600; background:#fde8ea; color:#1557B0;
+                       margin-bottom:8px; }
+        .promo-titulo { font-size:15px; font-weight:700; color:#0D1635; margin-bottom:8px; }
+        .promo-desc   { font-size:13px; color:#555; line-height:1.5; margin-bottom:10px; }
+        .promo-vigencia { font-size:11px; color:#888;
+                          background:#F8FAFC; padding:4px 10px; border-radius:6px;
+                          display:inline-block; }
+        /* ── Empty states ── */
+        .empty { background:white; border-radius:12px; padding:32px; text-align:center;
+                 color:#aaa; font-size:13px; margin-bottom:28px; }
+        /* ── CTA agenda ── */
+        .cta-box { background:#0D1635; color:white; border-radius:12px; padding:24px 28px;
+                   display:flex; justify-content:space-between; align-items:center; }
+        .cta-box h3 { font-size:17px; margin-bottom:4px; }
+        .cta-box p  { color:rgba(255,255,255,.7); font-size:13px; }
+        .btn { display:inline-block; padding:10px 22px; border-radius:8px; font-size:13px;
+               text-decoration:none; font-weight:700; }
+        .btn-rojo { background:#1A6FD9; color:white; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+<div th:replace="~{fragments/nav :: flash}"></div>
+
+<div class="page">
+    <h2>🎉 Novedades y Campañas</h2>
+    <p class="subtitulo">Promociones vigentes, campañas de seguridad y alertas importantes de tu marca.</p>
+
+    <!-- ══ CAMPAÑAS DE SEGURIDAD ══ -->
+    <div class="seccion-titulo">
+        🔔 Campañas de seguridad
+        <span class="num" th:text="${#lists.size(campanas)}">0</span>
+    </div>
+
+    <div th:if="${#lists.isEmpty(campanas)}" class="empty">
+        No hay campañas activas para tu marca en este momento. ✅
+    </div>
+
+    <div class="campanas-grid" th:if="${!#lists.isEmpty(campanas)}">
+        <div th:each="c : ${campanas}"
+             th:class="'camp-card ' + ${c.tipo == 'RECALL' ? 'recall' : c.tipo == 'INSPECCION' ? 'inspeccion' : c.tipo == 'ACTUALIZACION_SOFTWARE' ? 'software' : 'info'}">
+
+            <span th:text="${c.tipoTexto}"
+                  th:class="'camp-tipo ' + ${c.tipo == 'RECALL' ? 'tipo-rojo' : c.tipo == 'INSPECCION' ? 'tipo-amarillo' : c.tipo == 'ACTUALIZACION_SOFTWARE' ? 'tipo-azul' : 'tipo-verde'}">
+            </span>
+
+            <div class="camp-titulo" th:text="${c.titulo}"></div>
+            <div class="camp-desc"   th:text="${c.descripcion}"></div>
+            <div class="camp-meta">
+                <span th:if="${c.marcaAfectada}"   th:text="'🚗 ' + ${c.marcaAfectada}"></span>
+                <span th:if="${c.modelosAfectados}" th:text="'Modelos: ' + ${c.modelosAfectados}"></span>
+                <span th:text="'📅 Publicado: ' + ${c.fechaPublicacion}"></span>
+                <span th:if="${c.fechaVigencia}" th:text="'Vigente hasta: ' + ${c.fechaVigencia}"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ PROMOCIONES ══ -->
+    <div class="seccion-titulo" style="margin-top:8px">
+        🎁 Promociones vigentes
+        <span class="num" style="background:#27B357" th:text="${#lists.size(promociones)}">0</span>
+    </div>
+
+    <div th:if="${#lists.isEmpty(promociones)}" class="empty">
+        No hay promociones activas en este momento. Vuelve pronto.
+    </div>
+
+    <div class="promos-grid" th:if="${!#lists.isEmpty(promociones)}">
+        <div class="promo-card" th:each="p : ${promociones}">
+            <span class="promo-badge" th:text="${p.tipoTexto}"></span>
+            <div class="promo-titulo" th:text="${p.titulo}"></div>
+            <div class="promo-desc"   th:text="${p.descripcion}"></div>
+            <span class="promo-vigencia"
+                  th:text="'Válida del ' + ${p.fechaInicio} + ' al ' + ${p.fechaFin}"></span>
+        </div>
+    </div>
+
+    <!-- ══ CTA: agendar cita ══ -->
+    <div class="cta-box">
+        <div>
+            <h3>¿Quieres aprovechar alguna de estas ofertas?</h3>
+            <p>Agenda una cita con nosotros y te atenderemos con gusto.</p>
+        </div>
+        <a th:href="@{/citas/nueva}" class="btn btn-rojo">📅 Agendar cita</a>
+    </div>
+</div>
+</body>
+</html>
+

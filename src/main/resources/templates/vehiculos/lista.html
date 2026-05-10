@@ -1,0 +1,139 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0D1635">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Herbit">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/herbit-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+  <link rel="stylesheet" th:href="@{/css/herbit.css}">
+    <title>Mis Vehículos</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #F8FAFC; }
+        .navbar {
+            background: #0D1635; color: white;
+            padding: 16px 32px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .navbar h1 { font-size: 22px; }
+        .navbar span { color: #1A6FD9; }
+        .nav-links { display: flex; gap: 16px; align-items: center; }
+        .nav-links a {
+            color: white; text-decoration: none; font-size: 14px;
+            padding: 8px 16px; border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+        }
+        .nav-links a.btn-rojo { background: #1A6FD9; }
+        .content { padding: 32px; }
+        .header-page {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 24px;
+        }
+        .header-page h2 { color: #0D1635; font-size: 24px; }
+        .btn-nuevo {
+            background: #1A6FD9; color: white;
+            padding: 10px 24px; border-radius: 8px;
+            text-decoration: none; font-weight: 600; font-size: 14px;
+        }
+        .alert-ok {
+            background: #f0fff4; border: 1px solid #27B357;
+            color: #27B357; padding: 12px 16px;
+            border-radius: 8px; margin-bottom: 20px;
+        }
+        .alert-err {
+            background: #fff0f0; border: 1px solid #1A6FD9;
+            color: #1557B0; padding: 12px 16px;
+            border-radius: 8px; margin-bottom: 20px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: white; border-radius: 12px;
+            padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-top: 4px solid #1A6FD9;
+        }
+        .card-placa {
+            font-size: 28px; font-weight: 700;
+            color: #0D1635; letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+        .card-info { color: #555; font-size: 15px; margin-bottom: 6px; }
+        .card-actions { margin-top: 20px; display: flex; gap: 10px; }
+        .btn-docs {
+            flex: 1; padding: 10px;
+            background: #0D1635; color: white;
+            border: none; border-radius: 8px;
+            text-decoration: none; text-align: center;
+            font-size: 14px; cursor: pointer;
+        }
+        .btn-eliminar {
+            padding: 10px 16px;
+            background: #fff0f0; color: #1A6FD9;
+            border: 1px solid #1A6FD9; border-radius: 8px;
+            cursor: pointer; font-size: 14px;
+        }
+        .empty {
+            text-align: center; padding: 60px 20px;
+            color: #888;
+        }
+        .empty .icono { font-size: 60px; margin-bottom: 16px; }
+        .empty p { margin-bottom: 20px; font-size: 16px; }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/nav :: navbar}"></div>
+
+<div class="content">
+    <div class="header-page">
+        <h2>🚗 Mis Vehículos</h2>
+        <a th:href="@{/vehiculos/nuevo}" class="btn-nuevo">+ Agregar vehículo</a>
+    </div>
+
+    <div th:if="${mensaje}" class="alert-ok" th:text="${mensaje}"></div>
+    <div th:if="${error}" class="alert-err" th:text="${error}"></div>
+
+    <div th:if="${#lists.isEmpty(vehiculos)}" class="empty">
+        <div class="icono">🚗</div>
+        <p>No tienes vehículos registrados aún</p>
+        <a th:href="@{/vehiculos/nuevo}" class="btn-nuevo">+ Agregar mi primer vehículo</a>
+    </div>
+
+    <div class="grid" th:if="${!#lists.isEmpty(vehiculos)}">
+        <div class="card" th:each="v : ${vehiculos}">
+            <div class="card-placa" th:text="${v.placa}">ABC123</div>
+            <div class="card-info">
+                🚘 <span th:text="${v.marca + ' ' + v.modelo + ' ' + v.anio}"></span>
+            </div>
+            <div class="card-info" th:if="${v.color}">
+                🎨 <span th:text="${v.color}"></span>
+            </div>
+            <div class="card-info" th:if="${v.ciudad}">
+                📍 <span th:text="${v.ciudad}"></span>
+            </div>
+            <div class="card-actions">
+                <a th:href="@{/mantenimiento/vehiculo/{id}(id=${v.id})}"
+                   class="btn-docs">🔧 Mantenimiento</a>
+                <form th:action="@{/vehiculos/eliminar/{id}(id=${v.id})}"
+                      method="post"
+                      onsubmit="return confirm('¿Eliminar este vehículo?')">
+                    <button type="submit" class="btn-eliminar">🗑️</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

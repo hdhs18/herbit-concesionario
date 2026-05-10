@@ -1,0 +1,107 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0D1635">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Herbit">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/herbit-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+  <link rel="stylesheet" th:href="@{/css/herbit.css}">
+    <title>Nueva Campaña — Admin</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Segoe UI',sans-serif; background:#F1F5F9; }
+        .page { padding:28px 32px; max-width:680px; }
+        .back { color:#0D1635; text-decoration:none; font-size:13px; display:inline-block; margin-bottom:16px; }
+        .panel { background:white; border-radius:12px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.07); }
+        h2 { color:#0D1635; font-size:20px; margin-bottom:22px; }
+        .form-group { margin-bottom:18px; }
+        label { display:block; font-size:13px; font-weight:600; color:#444; margin-bottom:6px; }
+        input, select, textarea {
+            width:100%; padding:10px 12px; border:1px solid #ddd; border-radius:8px;
+            font-size:14px; font-family:inherit;
+        }
+        input:focus, select:focus, textarea:focus { outline:none; border-color:#0D1635; }
+        textarea { min-height:130px; resize:vertical; }
+        .row2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+        .btn { padding:11px 28px; border-radius:8px; font-size:14px; border:none; cursor:pointer; font-weight:600; }
+        .btn-rojo { background:#1A6FD9; color:white; }
+        .btn-azul { background:#0D1635; color:white; text-decoration:none; display:inline-block; }
+        .acciones { display:flex; gap:12px; margin-top:8px; }
+        .hint { color:#888; font-size:11px; margin-top:4px; }
+        .tipo-info { background:#fff3cd; border:1px solid #ffc107; border-radius:8px;
+                     padding:10px 14px; font-size:13px; color:#856404; margin-bottom:18px; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+
+<div class="page">
+    <a th:href="@{/admin/campanas}" class="back">← Volver a campañas</a>
+    <div class="panel">
+        <h2>🔔 Nueva Campaña de Seguridad</h2>
+        <div class="tipo-info">
+            Las campañas son visibles para los clientes en su sección <strong>Novedades</strong>.
+            Un <strong>Recall</strong> o <strong>Inspección requerida</strong> aparece resaltado en rojo.
+        </div>
+        <form th:action="@{/admin/campanas/guardar}" method="post">
+            <div class="form-group">
+                <label>Título de la campaña *</label>
+                <input type="text" name="titulo" required maxlength="200"
+                       placeholder="Ej: Revisión de frenos — Modelos 2019-2021">
+            </div>
+            <div class="form-group">
+                <label>Descripción / Mensaje *</label>
+                <textarea name="descripcion" required
+                          placeholder="Explica el motivo de la campaña, qué deben hacer los clientes, cómo comunicarse, etc."></textarea>
+            </div>
+            <div class="row2">
+                <div class="form-group">
+                    <label>Tipo de campaña</label>
+                    <select name="tipo">
+                        <option value="INFORMATIVA">Informativa</option>
+                        <option value="INSPECCION">Inspección requerida</option>
+                        <option value="RECALL">Llamado a revisión (Recall)</option>
+                        <option value="ACTUALIZACION_SOFTWARE">Actualización de software</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Marca afectada</label>
+                    <input type="text" name="marcaAfectada" maxlength="50"
+                           placeholder="Ej: Honda (vacío = todas)">
+                    <div class="hint">Dejar vacío para que aplique a todas las marcas.</div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Modelos afectados</label>
+                <input type="text" name="modelosAfectados" maxlength="300"
+                       placeholder="Ej: Civic 2019-2021, Accord 2020">
+            </div>
+            <div class="row2">
+                <div class="form-group">
+                    <label>Fecha de publicación *</label>
+                    <input type="date" name="fechaPublicacion" required
+                           th:value="${#temporals.format(#temporals.createToday(),'yyyy-MM-dd')}">
+                </div>
+                <div class="form-group">
+                    <label>Vigente hasta</label>
+                    <input type="date" name="fechaVigencia">
+                    <div class="hint">Opcional. Sin fecha = siempre visible.</div>
+                </div>
+            </div>
+            <div class="acciones">
+                <button type="submit" class="btn btn-rojo">Publicar campaña</button>
+                <a th:href="@{/admin/campanas}" class="btn btn-azul">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
+

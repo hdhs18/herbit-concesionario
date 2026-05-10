@@ -1,0 +1,39 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0D1635">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Herbit">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/herbit-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+    <title>Error</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #0D1635;
+               display: flex; align-items: center; justify-content: center;
+               min-height: 100vh; margin: 0; }
+        .box { background: white; padding: 40px; border-radius: 16px;
+               max-width: 600px; width: 90%;
+               border-top: 5px solid #1A6FD9; }
+        h1 { color: #1A6FD9; margin-bottom: 16px; }
+        p { color: #333; margin-bottom: 8px; word-break: break-all; }
+        a { color: #1A6FD9; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h1>⚠️ Error <span th:text="${status}"></span></h1>
+    <p><strong>Mensaje:</strong> <span th:text="${message}"></span></p>
+    <p><strong>Detalle:</strong> <span th:text="${exception}"></span></p>
+    <br>
+    <a href="/dashboard">Ir al dashboard</a> |
+    <a href="/login">Ir al login</a>
+</div>
+</body>
+</html>
+

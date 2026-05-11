@@ -194,7 +194,7 @@
         <h2 th:text="'👋 Hola, ' + ${usuario?.nombre} + '!'">Bienvenido</h2>
         <p>Aquí puedes gestionar tus vehículos, citas y documentos.</p>
     </div>
-    <div class="fecha-chip" th:text="${#temporals.format(#temporals.createToday(), 'EEEE d \'de\' MMMM yyyy')}"></div>
+    <div class="fecha-chip" th:text="${#temporals.format(#temporals.createToday(), 'dd/MM/yyyy')}"></div>
 </div>
 
 <div class="page">
@@ -281,7 +281,7 @@
                 </div>
                 <div class="cita-info">
                     <h4 th:text="${c.tipoTexto}"></h4>
-                    <p th:text="'🕐 ' + ${c.hora} + (${c.vehiculo != null} ? ' · ' + ${c.vehiculo.placa} : '')"></p>
+                    <p th:text="'🕐 ' + ${c.hora} + (${c.vehiculo?.placa != null} ? ' · ' + ${c.vehiculo.placa} : '')"></p>
                     <span th:text="${c.estado}"
                           th:class="'badge ' + (${c.estado=='CONFIRMADA'} ? 'badge-conf' : ${c.estado=='CANCELADA'} ? 'badge-canc' : ${c.estado=='COMPLETADA'} ? 'badge-comp' : 'badge-pend')">
                     </span>

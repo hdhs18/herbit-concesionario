@@ -38,7 +38,7 @@ public class DocumentoVehiculo {
     private LocalDateTime fechaActualizacion;
 
     // Relación con vehículo
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "vehiculo_id", nullable = false)
     private Vehiculo vehiculo;
 

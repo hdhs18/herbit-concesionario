@@ -1,19 +1,16 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <meta name="theme-color" content="#0D1635">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Herbit">
-  <link rel="manifest" href="/manifest.json">
-  <link rel="apple-touch-icon" href="/images/herbit-icon.svg">
-  <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
-  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
-  <link rel="stylesheet" th:href="@{/css/herbit.css}">
-    <title>Mis Consultas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="theme-color" content="#0D1635">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
+    <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+    <link rel="stylesheet" th:href="@{/css/herbit.css}">
+    <title>Mis Consultas — Herbit</title>
     <style>
         * { margin:0; padding:0; box-sizing:border-box; }
         body { font-family:'Segoe UI',sans-serif; background:#F1F5F9; }
@@ -22,27 +19,69 @@
         h2 { color:#0D1635; font-size:22px; }
         .btn { display:inline-block; padding:9px 18px; border-radius:8px; font-size:13px;
                text-decoration:none; font-weight:600; }
-        .btn-rojo { background:#1A6FD9; color:white; }
-        .lista { display:flex; flex-direction:column; gap:14px; }
-        .card { background:white; border-radius:12px; padding:20px 22px;
-                box-shadow:0 2px 8px rgba(0,0,0,0.07); border-left:5px solid #ddd; }
+        .btn-nuevo { background:linear-gradient(135deg,#1A6FD9,#27B357); color:white; }
+
+        /* ── Tarjeta de consulta ── */
+        .lista { display:flex; flex-direction:column; gap:16px; }
+        .card {
+            background:white; border-radius:14px; padding:22px 24px;
+            box-shadow:0 2px 8px rgba(0,0,0,0.07); border-left:5px solid #ddd;
+        }
         .card.rojo     { border-color:#1A6FD9; }
         .card.amarillo { border-color:#f4a261; }
         .card.verde    { border-color:#27B357; }
-        .card-head { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
+
+        .card-head { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px; }
         .card-asunto { font-size:15px; font-weight:700; color:#0D1635; }
+        .card-meta   { display:flex; gap:8px; align-items:center; flex-shrink:0; }
         .card-fecha  { font-size:12px; color:#aaa; }
-        .card-cat    { font-size:12px; color:#888; margin-bottom:10px; }
-        .card-msg    { font-size:13px; color:#555; line-height:1.5; }
-        .respuesta   { margin-top:12px; background:#f0faf4; border-left:3px solid #27B357;
-                       padding:10px 14px; border-radius:0 8px 8px 0; font-size:13px; color:#333; }
-        .respuesta strong { display:block; font-size:11px; color:#27B357; margin-bottom:4px; }
         .badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; }
-        .badge-rojo    { background:#fde8ea; color:#1557B0; }
+        .badge-rojo    { background:#e8f0fd; color:#1557B0; }
         .badge-amarillo{ background:#fff3cd; color:#856404; }
         .badge-verde   { background:#d4edda; color:#155724; }
+        .card-cat    { font-size:12px; color:#999; margin-bottom:10px; }
+        .card-msg    { font-size:13px; color:#555; line-height:1.55; }
+
+        /* ── Respuesta Sofía ── */
+        .resp-sofia {
+            margin-top:14px;
+            background:linear-gradient(135deg,#f0f7ff,#f0faf5);
+            border:1px solid #c8e0ff;
+            border-radius:10px; padding:14px 16px;
+        }
+        .resp-sofia-head {
+            display:flex; align-items:center; gap:8px; margin-bottom:10px;
+        }
+        .sofia-av {
+            width:28px; height:28px; border-radius:50%; flex-shrink:0;
+            background:linear-gradient(135deg,#1A6FD9,#27B357);
+            display:flex; align-items:center; justify-content:center;
+            font-size:12px; font-weight:800; color:white;
+        }
+        .resp-sofia-head span { font-size:12px; font-weight:700; color:#0D1635; }
+        .resp-sofia-head small { font-size:11px; color:#888; margin-left:auto; }
+        .resp-sofia p { font-size:13px; color:#333; line-height:1.6; white-space:pre-line; }
+        .resp-sofia .aviso-human {
+            margin-top:10px; padding-top:10px; border-top:1px solid #dce8fb;
+            font-size:11px; color:#999; display:flex; align-items:center; gap:6px;
+        }
+
+        /* ── Respuesta humana del admin ── */
+        .resp-humana {
+            margin-top:12px; background:#f0faf4;
+            border-left:3px solid #27B357;
+            padding:12px 14px; border-radius:0 8px 8px 0;
+        }
+        .resp-humana strong { display:block; font-size:11px; color:#27B357; margin-bottom:4px; }
+        .resp-humana p { font-size:13px; color:#333; line-height:1.55; }
+
         .empty { background:white; border-radius:12px; padding:48px; text-align:center; color:#aaa; }
         .empty-icon { font-size:48px; margin-bottom:12px; }
+
+        @media(max-width:600px){
+            .page{ padding:16px; }
+            .card-head{ flex-direction:column; gap:8px; }
+        }
     </style>
 </head>
 <body>
@@ -52,33 +91,57 @@
 <div class="page">
     <div class="toolbar">
         <h2>💬 Mis Consultas</h2>
-        <a th:href="@{/consultas/nueva}" class="btn btn-rojo">+ Nueva consulta</a>
+        <a th:href="@{/consultas/nueva}" class="btn btn-nuevo">+ Nueva consulta</a>
     </div>
 
+    <!-- Sin consultas -->
     <div th:if="${#lists.isEmpty(consultas)}" class="empty">
         <div class="empty-icon">💬</div>
         <p>Aún no has enviado ninguna consulta.</p><br>
-        <a th:href="@{/consultas/nueva}" class="btn btn-rojo">Hacer mi primera consulta</a>
+        <a th:href="@{/consultas/nueva}" class="btn btn-nuevo">Hacer mi primera consulta</a>
     </div>
 
+    <!-- Lista de consultas -->
     <div class="lista" th:if="${!#lists.isEmpty(consultas)}">
         <div th:each="c : ${consultas}" th:class="'card ' + ${c.estadoColor}">
+
+            <!-- Cabecera -->
             <div class="card-head">
                 <div class="card-asunto" th:text="${c.asunto}"></div>
-                <div style="display:flex;gap:8px;align-items:center">
-                    <span class="card-fecha" th:text="${#temporals.format(c.fechaCreacion,'dd/MM/yyyy')}"></span>
-                    <span th:text="${c.estado}" th:class="'badge badge-' + ${c.estadoColor}"></span>
+                <div class="card-meta">
+                    <span class="card-fecha"
+                          th:text="${#temporals.format(c.fechaCreacion,'dd/MM/yyyy')}"></span>
+                    <span th:text="${c.estado}"
+                          th:class="'badge badge-' + ${c.estadoColor}"></span>
                 </div>
             </div>
-            <div class="card-cat" th:text="'Categoría: ' + ${c.categoriaTexto}"></div>
+            <div class="card-cat"
+                 th:text="'Categoría: ' + ${c.categoriaTexto}"></div>
+
+            <!-- Mensaje del cliente -->
             <div class="card-msg" th:text="${c.mensaje}"></div>
-            <div th:if="${c.respuesta != null}" class="respuesta">
-                <strong>Respuesta del concesionario</strong>
-                <span th:text="${c.respuesta}"></span>
+
+            <!-- Respuesta de Sofía (IA) -->
+            <div th:if="${c.esRespuestaIA and c.respuestaIA != null}" class="resp-sofia">
+                <div class="resp-sofia-head">
+                    <div class="sofia-av">S</div>
+                    <span>Sofía · Asesora virtual Herbit</span>
+                    <small>Respuesta inmediata</small>
+                </div>
+                <p th:text="${c.respuestaIA}"></p>
+                <div class="aviso-human">
+                    ℹ️ Un asesor humano también revisará tu consulta y podrá complementar esta respuesta.
+                </div>
             </div>
+
+            <!-- Respuesta humana del admin (si existe) -->
+            <div th:if="${c.respuesta != null}" class="resp-humana">
+                <strong>✅ Respuesta del asesor Herbit</strong>
+                <p th:text="${c.respuesta}"></p>
+            </div>
+
         </div>
     </div>
 </div>
 </body>
 </html>
-

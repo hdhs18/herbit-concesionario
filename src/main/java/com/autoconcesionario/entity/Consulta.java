@@ -33,6 +33,14 @@ public class Consulta {
     @Column(columnDefinition = "TEXT")
     private String respuesta;
 
+    /** Respuesta inmediata generada por Sofía (IA) */
+    @Column(columnDefinition = "TEXT")
+    private String respuestaIA;
+
+    /** true cuando respuestaIA fue generada automáticamente */
+    @Column(nullable = false)
+    private Boolean esRespuestaIA = false;
+
     @Column(nullable = false, length = 20)
     private String estado = "ABIERTA"; // ABIERTA, EN_PROCESO, RESUELTA
 

@@ -1,108 +1,215 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <meta name="theme-color" content="#0D1635">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Herbit">
-  <link rel="manifest" href="/manifest.json">
-  <link rel="apple-touch-icon" href="/images/herbit-icon.svg">
-  <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
-  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
-  <link rel="stylesheet" th:href="@{/css/herbit.css}">
-    <title>Nueva Consulta</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="theme-color" content="#0D1635">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="/images/herbit-icon.svg">
+    <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+    <link rel="stylesheet" th:href="@{/css/herbit.css}">
+    <title>Nueva Consulta — Herbit</title>
     <style>
         * { margin:0; padding:0; box-sizing:border-box; }
         body { font-family:'Segoe UI',sans-serif; background:#F1F5F9; }
-        .page { padding:28px 32px; max-width:620px; }
+        .page { padding:28px 32px; max-width:640px; }
         .back { color:#0D1635; text-decoration:none; font-size:13px; display:inline-block; margin-bottom:16px; }
-        .panel { background:white; border-radius:12px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.07); }
-        h2 { color:#0D1635; font-size:20px; margin-bottom:22px; }
+        .panel { background:white; border-radius:14px; padding:28px; box-shadow:0 2px 8px rgba(0,0,0,0.07); }
+        h2 { color:#0D1635; font-size:20px; margin-bottom:6px; }
+        .subtitulo { font-size:13px; color:#888; margin-bottom:24px; }
         .form-group { margin-bottom:18px; }
-        label { display:block; font-size:13px; font-weight:600; color:#444; margin-bottom:6px; }
+        label.lbl { display:block; font-size:13px; font-weight:600; color:#444; margin-bottom:6px; }
         input, select, textarea {
-            width:100%; padding:10px 12px; border:1px solid #ddd; border-radius:8px;
-            font-size:14px; font-family:inherit;
+            width:100%; padding:10px 12px; border:1.5px solid #ddd; border-radius:8px;
+            font-size:14px; font-family:inherit; transition:border-color .2s;
         }
         input:focus, select:focus, textarea:focus { outline:none; border-color:#1A6FD9; }
         textarea { min-height:140px; resize:vertical; }
-        .btn { padding:11px 28px; border-radius:8px; font-size:14px; border:none; cursor:pointer; font-weight:600; }
-        .btn-rojo { background:#1A6FD9; color:white; }
-        .btn-link { background:none; color:#0D1635; text-decoration:underline; cursor:pointer; border:none; font-size:14px; }
-        .acciones { display:flex; gap:16px; align-items:center; margin-top:8px; }
-        .cats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:0; }
-        .cat-btn { border:2px solid #ddd; border-radius:8px; padding:10px; text-align:center;
-                   cursor:pointer; transition:all .15s; background:white; }
-        .cat-btn:hover, .cat-btn.activa { border-color:#1A6FD9; background:#fff5f5; }
-        .cat-btn .icono { font-size:22px; display:block; margin-bottom:4px; }
+
+        /* ── Categorías ── */
+        .cats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+        .cat-btn {
+            border:2px solid #e8ecf2; border-radius:10px; padding:12px 8px;
+            text-align:center; cursor:pointer; transition:all .15s; background:white;
+            user-select:none;
+        }
+        .cat-btn:hover  { border-color:#1A6FD9; background:#f0f6ff; }
+        .cat-btn.activa { border-color:#1A6FD9; background:#f0f6ff; }
+        .cat-btn .icono { font-size:24px; display:block; margin-bottom:4px; }
         .cat-btn .label { font-size:11px; color:#555; font-weight:600; }
+
+        /* ── Acciones ── */
+        .acciones { display:flex; gap:16px; align-items:center; margin-top:8px; }
+        .btn { padding:11px 28px; border-radius:8px; font-size:14px;
+               border:none; cursor:pointer; font-weight:600; text-decoration:none; }
+        .btn-enviar { background:linear-gradient(135deg,#1A6FD9,#27B357); color:white; }
+        .btn-link   { background:none; color:#888; text-decoration:underline; cursor:pointer;
+                      border:none; font-size:13px; }
+
+        /* ── Info Sofía ── */
+        .sofia-info {
+            background:linear-gradient(135deg,#f0f6ff,#f0faf5);
+            border:1px solid #d0e8ff; border-radius:10px;
+            padding:14px 16px; margin-bottom:22px;
+            display:flex; align-items:flex-start; gap:12px;
+        }
+        .sofia-info .avatar {
+            width:38px; height:38px; border-radius:50%; flex-shrink:0;
+            background:linear-gradient(135deg,#1A6FD9,#27B357);
+            display:flex; align-items:center; justify-content:center;
+            font-size:16px; font-weight:800; color:white;
+        }
+        .sofia-info p { font-size:12px; color:#555; line-height:1.5; }
+        .sofia-info strong { color:#0D1635; }
+
+        /* ── Overlay de carga ── */
+        #loadingOverlay {
+            display:none; position:fixed; inset:0; z-index:9999;
+            background:rgba(13,22,53,0.75);
+            flex-direction:column; align-items:center; justify-content:center; gap:18px;
+        }
+        .loader-card {
+            background:white; border-radius:16px; padding:32px 40px;
+            text-align:center; max-width:280px;
+        }
+        .loader-avatar {
+            width:60px; height:60px; border-radius:50%; margin:0 auto 16px;
+            background:linear-gradient(135deg,#1A6FD9,#27B357);
+            display:flex; align-items:center; justify-content:center;
+            font-size:26px; font-weight:800; color:white;
+        }
+        .loader-card h3 { color:#0D1635; font-size:15px; margin-bottom:6px; }
+        .loader-card p  { color:#888; font-size:12px; margin-bottom:18px; }
+        .dots { display:flex; gap:6px; justify-content:center; }
+        .dots span {
+            width:9px; height:9px; border-radius:50%; background:#1A6FD9;
+            animation:dotBounce 1.2s infinite;
+        }
+        .dots span:nth-child(2){ animation-delay:.2s; }
+        .dots span:nth-child(3){ animation-delay:.4s; }
+        @keyframes dotBounce {
+            0%,60%,100%{ transform:translateY(0); opacity:.4; }
+            30%        { transform:translateY(-8px); opacity:1; }
+        }
+
+        @media(max-width:600px){
+            .page{ padding:16px; }
+            .cats{ grid-template-columns:repeat(2,1fr); }
+        }
     </style>
 </head>
 <body>
 <div th:replace="~{fragments/nav :: navbar}"></div>
 
+<!-- Overlay de carga mientras Sofía genera respuesta -->
+<div id="loadingOverlay">
+    <div class="loader-card">
+        <div class="loader-avatar">S</div>
+        <h3>Sofía está analizando tu consulta</h3>
+        <p>Preparando una respuesta personalizada para tu vehículo...</p>
+        <div class="dots"><span></span><span></span><span></span></div>
+    </div>
+</div>
+
 <div class="page">
     <a th:href="@{/consultas}" class="back">← Volver a mis consultas</a>
+
+    <!-- Aviso sobre Sofía -->
+    <div class="sofia-info">
+        <div class="avatar">S</div>
+        <p>
+            <strong>Sofía responde al instante 🤖</strong><br>
+            Cuando envíes tu consulta, Sofía — nuestra asesora virtual — la analizará de inmediato
+            y te dará una respuesta personalizada según tu vehículo y el tipo de consulta.
+            Un asesor humano también la revisará.
+        </p>
+    </div>
+
     <div class="panel">
         <h2>💬 Enviar una consulta</h2>
-        <form th:action="@{/consultas/guardar}" method="post" id="frmConsulta">
+        <p class="subtitulo">Completa el formulario y recibe respuesta inmediata de Sofía.</p>
 
+        <form th:action="@{/consultas/guardar}" method="post" id="frmConsulta"
+              onsubmit="mostrarCargando()">
+
+            <!-- Categoría -->
             <div class="form-group">
-                <label>Categoría *</label>
+                <label class="lbl">Categoría *</label>
                 <div class="cats">
-                    <label class="cat-btn" onclick="setCat('TECNICA')">
+                    <div class="cat-btn" onclick="setCat('TECNICA', this)">
                         <span class="icono">🔧</span>
                         <span class="label">Técnica</span>
-                    </label>
-                    <label class="cat-btn" onclick="setCat('DOCUMENTOS')">
+                    </div>
+                    <div class="cat-btn" onclick="setCat('DOCUMENTOS', this)">
                         <span class="icono">📄</span>
                         <span class="label">Documentos</span>
-                    </label>
-                    <label class="cat-btn" onclick="setCat('GARANTIA')">
+                    </div>
+                    <div class="cat-btn" onclick="setCat('GARANTIA', this)">
                         <span class="icono">🛡️</span>
                         <span class="label">Garantía</span>
-                    </label>
-                    <label class="cat-btn" onclick="setCat('FINANCIACION')">
+                    </div>
+                    <div class="cat-btn" onclick="setCat('FINANCIACION', this)">
                         <span class="icono">💰</span>
                         <span class="label">Financiación</span>
-                    </label>
-                    <label class="cat-btn" onclick="setCat('GENERAL')">
+                    </div>
+                    <div class="cat-btn" onclick="setCat('GENERAL', this)">
                         <span class="icono">💬</span>
                         <span class="label">General</span>
-                    </label>
+                    </div>
                 </div>
                 <input type="hidden" name="categoria" id="categoriaInput" required>
             </div>
 
-            <div class="form-group">
-                <label>Asunto *</label>
-                <input type="text" name="asunto" required maxlength="200"
-                       placeholder="Resumen breve de tu consulta">
+            <!-- Vehículo (opcional, mejora la respuesta IA) -->
+            <div class="form-group" th:if="${!#lists.isEmpty(vehiculos)}">
+                <label class="lbl">¿Para cuál vehículo? <span style="color:#aaa;font-weight:400">(opcional, mejora la respuesta)</span></label>
+                <select name="vehiculoId">
+                    <option value="">— Consulta general —</option>
+                    <option th:each="v : ${vehiculos}"
+                            th:value="${v.id}"
+                            th:text="${v.marca + ' ' + v.modelo + ' ' + v.anio + ' · ' + v.placa}">
+                    </option>
+                </select>
             </div>
 
+            <!-- Asunto -->
             <div class="form-group">
-                <label>Mensaje *</label>
+                <label class="lbl">Asunto *</label>
+                <input type="text" name="asunto" required maxlength="200"
+                       placeholder="Ej: Ruido extraño en frenos delanteros">
+            </div>
+
+            <!-- Mensaje -->
+            <div class="form-group">
+                <label class="lbl">Descripción detallada *</label>
                 <textarea name="mensaje" required
-                          placeholder="Describe con detalle tu pregunta o situación. Mientras más información nos des, mejor podremos ayudarte."></textarea>
+                          placeholder="Describe con el mayor detalle posible tu pregunta o situación. Mientras más información des, mejor será la respuesta de Sofía."></textarea>
             </div>
 
             <div class="acciones">
-                <button type="submit" class="btn btn-rojo">Enviar consulta</button>
+                <button type="submit" class="btn btn-enviar" id="btnEnviar">
+                    🚀 Enviar y obtener respuesta
+                </button>
                 <a th:href="@{/consultas}" class="btn-link">Cancelar</a>
             </div>
         </form>
     </div>
 </div>
+
 <script>
-function setCat(val) {
+function setCat(val, el) {
     document.getElementById('categoriaInput').value = val;
     document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('activa'));
-    event.currentTarget.classList.add('activa');
+    el.classList.add('activa');
+}
+function mostrarCargando() {
+    var cat = document.getElementById('categoriaInput').value;
+    if (!cat) { alert('Por favor selecciona una categoría.'); return false; }
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    document.getElementById('btnEnviar').disabled = true;
 }
 </script>
 </body>
 </html>
-

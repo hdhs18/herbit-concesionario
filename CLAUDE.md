@@ -32,7 +32,7 @@ and an AI chat assistant ("Herbit") powered by Google Gemini.
 ```
 
 There is no `mvnw` wrapper checked in yet — if it's missing, use a system `mvn` install instead.
-There are currently no test sources under `src/test`.
+`src/test` currently only has `ClaudeServiceTest` (pure unit tests, no DB/network needed).
 
 ## Architecture
 
@@ -66,6 +66,11 @@ route groups (`admin/`, `citas/`, `consultas/`, `mantenimiento/`, `vehiculos/`, 
   reminders, both dispatched through `NotificacionEmailService` (Gmail SMTP).
 - **PWA shell**: `static/manifest.json` and `static/sw.js` provide an installable/offline shell for the
   client-facing pages.
+- **ClaudeService demo** (`ClaudeService` + `ClaudeDemoController`, `POST /api/claude-demo`, authenticated):
+  a learning example — separate from the client-facing Herbit/Gemini chat — that calls the Claude Messages
+  API directly via `RestTemplate` and implements a real tool-use loop: Claude can call
+  `consultar_documentos_por_vencer`, which is executed against `DocumentoVehiculoRepository`. Same
+  blank-key-degrades-to-fallback pattern as `GeminiService`, via `anthropic.api.key`.
 
 ## MCP propio (tools/mcp-herbit-server)
 

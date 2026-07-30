@@ -43,3 +43,7 @@ application-local.properties
 *.env
 .env
 Thumbs.db
+
+### tools/mcp-herbit-server (Node/TypeScript) ###
+tools/*/node_modules/
+tools/*/dist/

@@ -67,6 +67,15 @@ route groups (`admin/`, `citas/`, `consultas/`, `mantenimiento/`, `vehiculos/`, 
 - **PWA shell**: `static/manifest.json` and `static/sw.js` provide an installable/offline shell for the
   client-facing pages.
 
+## MCP propio (tools/mcp-herbit-server)
+
+Servidor MCP (TypeScript, stdio) que expone 3 herramientas de solo lectura sobre la base de datos de
+esta misma app: `herbit_listar_citas`, `herbit_documentos_por_vencer`, `herbit_buscar_cliente`. Declarado
+en `.mcp.json` en la raíz. Usa siempre un usuario de MySQL de solo `SELECT` dedicado (nunca las
+credenciales de la app) — ver `tools/mcp-herbit-server/README.md`. Requiere `npm install && npm run build`
+dentro de esa carpeta antes de que Claude Code pueda arrancarlo, y las variables de entorno
+`HERBIT_MCP_DB_USER` / `HERBIT_MCP_DB_PASSWORD` definidas fuera del repo.
+
 ## Security note
 
 `src/main/resources/application.properties` is tracked in git and contains a real local MySQL password in

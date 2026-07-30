@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "herbit": {
+      "command": "node",
+      "args": ["tools/mcp-herbit-server/dist/index.js"],
+      "env": {
+        "DB_HOST": "localhost",
+        "DB_PORT": "3306",
+        "DB_NAME": "autoconcesionario_db",
+        "DB_USER": "${HERBIT_MCP_DB_USER}",
+        "DB_PASSWORD": "${HERBIT_MCP_DB_PASSWORD}"
+      }
+    }
+  }
+}
